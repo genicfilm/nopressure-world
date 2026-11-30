@@ -178,6 +178,17 @@ svg.leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 .sheet .err { min-height: 16px; font-size: 12.5px; color: var(--ox-hi); }
 .sheet .note { font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; color: var(--ink-2); }
 .sheet .note a { color: inherit; text-underline-offset: 2px; }
+.sheet .skip { align-self: center; border: 0; background: none; padding: 4px 8px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+/* v9 giveaway (the reel's Schedule 001): one line on the title, the entry state on the wrap */
+.gv { font-family: var(--f-mono); font-size: 10.5px; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--ox-hi); margin: 0; max-width: 34ch; }
+.full p.gv { font-size: 10.5px; line-height: 1.5; color: var(--ox-hi); max-width: 34ch; }
+.entry { display: flex; flex-direction: column; gap: 7px; max-width: 340px; }
+.entry .in { display: flex; gap: 8px; }
+.entry input { flex: 1; min-width: 0; font: 500 16px var(--f-head); color: var(--ink); background: var(--paper-hi); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+.entry .btn { min-height: 44px; padding: 10px 18px; }
+.entry .err { min-height: 0; font-size: 12.5px; color: var(--ox-hi); }
+.entry .note { font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .08em; color: var(--ink-2); }
+.entry .note a { color: inherit; text-underline-offset: 2px; }
 .toast { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 45; background: var(--ink); color: var(--paper-hi); font-size: 13px; padding: 8px 14px; border-radius: 99px; white-space: nowrap; animation: fadeup2 .25s ease-out; }
 .fade { position: absolute; inset: 0; background: var(--paper); z-index: 35; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 .fade.on { opacity: 1; pointer-events: auto; }
@@ -269,6 +280,7 @@ svg.leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
         <div class="eyebrow">NO PRESSURE · Episode 1</div>
         <h1>6:40 AM.<br>Behind the door.</h1>
         <p>You're the idol. Live at 8:45. Walk her through backstage and the routine nobody films, and get her on stage on time.</p>
+        <p class="gv" id="gvTitle" hidden>Schedule 001 · Finish the game and you're entered. 10 lucky trainees get our ear seeds, free.</p>
       </div>
       <div class="art"><div class="frame" data-crop="0.3,0.42,1,0.99" data-align="bottom"><div class="canvas" data-ar="0.8">
         <img class="art" src="img/look.jpg" alt="The idol in her oxblood puffer holds up a card.">
@@ -282,6 +294,13 @@ svg.leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
         <div class="eyebrow">NO PRESSURE · Backstage access</div>
         <h2>Episode 1.<br>That's a wrap.</h2>
         <p id="endline">She made it on air, right on time. Now you know her secret.</p>
+        <p class="gv" id="entryIn" hidden>You're entered. 10 lucky trainees get our ear seeds, free.</p>
+        <form class="entry" id="entryForm" hidden novalidate>
+          <p class="gv" id="entryAsk">Enter the giveaway · 10 lucky trainees get our ear seeds, free.</p>
+          <div class="in"><input id="em2" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email"><button class="btn ox" type="submit" id="enter">Enter</button></div>
+          <div class="err" id="enterr"></div>
+          <div class="note">Your email joins the NO PRESSURE trainee list. Under 18? Ask a parent first. <a href="https://nopressure.world/privacy.html" target="_blank" rel="noopener">Privacy</a></div>
+        </form>
       </div>
       <div class="art"><div class="frame" data-crop="0,0.42,0.66,0.99" data-align="bottom"><div class="canvas" data-ar="0.8">
         <img class="art" src="img/end.jpg" alt="She stands with her hands in her puffer, X patches on both ears.">
@@ -299,11 +318,18 @@ svg.leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 const $ = id => document.getElementById(id);
 const game = $('game');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MEM = {};   // what this visit wrote, read first: a browser that blocks localStorage (in-app browsers, private mode) still plays and still enters
 const store = {
-  get(k) { try { return localStorage.getItem('np2d.' + k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem('np2d.' + k, v); } catch (e) {} }
+  get(k) { k = 'np2d.' + k; if (k in MEM) return MEM[k]; try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { k = 'np2d.' + k; MEM[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const timed = (url, opt, ms) => {                                       // a fetch that gives up, so a stalled connection never leaves the wrap blank
+  let ac = null; try { ac = new AbortController(); } catch (e) {}
+  const t = ac ? setTimeout(() => ac.abort(), ms) : 0;
+  return fetch(url, ac ? Object.assign({ signal: ac.signal }, opt) : opt).finally(() => clearTimeout(t));
 };
 let NAME = '';
+const GIVEAWAY = true;   // v9: the reel's giveaway is running (finish = one entry, 10 lucky trainees). Set false when it closes: every giveaway line goes, the game plays as before.
 let SOUND = store.get('sound') !== 'off';
 let STATE = 'title';
 let RUN = 0;
@@ -318,7 +344,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const LIST = (() => {
   const DEST = { company: 'Vzg2pi', list: 'XjNTw9', intl: 'RtkWWG' };   // NO PRESSURE account: US waitlist (welcome flow), international (no flow, nothing sent)
   const HOME = 'https://nopressure.world', PLACE_ID = 'backstage-game';
-  const site = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };   // the site's own keys: one person, one code on both pages
+  const site = { get(k) { if (('s.' + k) in MEM) return MEM['s.' + k]; try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { MEM['s.' + k] = v; try { localStorage.setItem(k, v); } catch (e) {} } };   // the site's own keys: one person, one code on both pages
   const qs = new URLSearchParams(location.search);
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   let TZ = ''; try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
@@ -335,6 +361,30 @@ const LIST = (() => {
   if (utm.np_ref && !REF_OK.test(utm.np_ref)) delete utm.np_ref;
   if (utm.np_ref) site.set('np_ref', utm.np_ref + '|' + Date.now());
   else { const r = (site.get('np_ref') || '').split('|'); if (r[0] && REF_OK.test(r[0]) && Date.now() - (+r[1] || 0) < 30 * 864e5) utm.np_ref = r[0]; }
+  /* v9, the reel's promise ("complete the game and you'll be automatically entered"): the trainee email's link carries ?t=<her private np_tk>,
+     the same key her trainee page uses. Finishing from that link sends one "game" event to the trainee server (genic-pc), which stamps
+     np_game_finished on HER profile. She types nothing, and her number, code and sign-up place are never touched. */
+  const TK_OK = /^[a-z0-9]{20}$/;
+  const TOKEN = (() => { const u = (qs.get('t') || '').trim().toLowerCase(); if (TK_OK.test(u)) { store.set('tk', u); return u; } const k = store.get('tk') || ''; return TK_OK.test(k) ? k : ''; })();
+  if (qs.has('t')) { try { const u = new URL(location.href); u.searchParams.delete('t'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} }   // her key leaves the address bar once read: a copied link or a screenshot never carries it
+  const ENTRY_API = 'https://admin.genic.film/trainee/api/ev';
+  const DEV = (() => {                                                  // the trainee page's own device id (same site, same key)
+    let d = site.get('np_dev') || ''; if (/^[0-9a-f]{16,32}$/.test(d)) return d;
+    const a = new Uint8Array(12); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 12; i++) a[i] = Math.random() * 256; }
+    d = Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); site.set('np_dev', d); return d;
+  })();
+  const ent = () => { try { return JSON.parse(store.get('entry') || 'null'); } catch (e) { return null; } };
+  const saveEnt = e => store.set('entry', JSON.stringify(e));
+  let entBusy = null;
+  function sendEntry() {                                                // true once the server has her finish; a failure waits and goes again
+    if (entBusy) return entBusy;
+    const e = ent(); if (!e || !e.done || !TK_OK.test(e.t || '')) return Promise.resolve(false);
+    if (e.sent) return Promise.resolve(true);
+    entBusy = timed(ENTRY_API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ t: e.t, dev: DEV, ev: 'game' }) }, 8000)
+      .then(r => { const c = ent() || e; if (r.ok) { c.sent = true; saveEnt(c); return true; } return false; })
+      .catch(() => false).then(v => { entBusy = null; return v; });
+    return entBusy;
+  }
   function myCode() {
     let c = site.get('np_code'); if (c && REF_OK.test(c)) return c;
     const A = 'abcdefghjkmnpqrstuvwxyz23456789'; const b = new Uint8Array(6); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 6; i++) b[i] = Math.random() * 256; }
@@ -351,16 +401,21 @@ const LIST = (() => {
   const rec = () => { try { return JSON.parse(store.get('join') || 'null'); } catch (e) { return null; } };
   const save = j => store.set('join', JSON.stringify(j));
   async function post(j) {
-    const pos = myPosition();
-    const props = Object.assign({ np_waitlist: true, np_signup_place: PLACE_ID, np_signup_page: location.hostname, np_form_variant: 'email', np_game: 'backstage-ep1', np_door_name: j.name,
+    const pos = j.tr ? null : myPosition();
+    const props = j.tr                                                  // a trainee whose link entry could not be saved types her email instead: game properties only, nothing of hers overwritten
+      ? Object.assign({ np_game: 'backstage-ep1', np_door_name: j.name, np_game_from: 'trainee-link-email' }, j.done ? { np_game_finished: true, np_game_finished_at: j.done } : {})
+      : Object.assign({ np_waitlist: true, np_signup_place: PLACE_ID, np_signup_page: location.hostname, np_form_variant: 'email', np_game: 'backstage-ep1', np_door_name: j.name,
       np_code: myCode(), np_share_url: HOME + '/?ref=' + myCode(), np_geo: INTL ? 'intl' : 'us', np_tz: TZ.slice(0, 60) },
       PLACE ? { np_country_guess: PLACE } : {}, pos ? { np_position: pos, np_rank: pos } : {}, utm, j.done ? { np_game_finished: true, np_game_finished_at: j.done } : {});
     if (props.np_ref === props.np_code) delete props.np_ref;
-    const body = { data: { type: 'subscription', attributes: { custom_source: 'nopressure.world · ' + PLACE_ID, profile: { data: { type: 'profile', attributes: { email: j.email, properties: props } } } },
+    /* A trainee typing her email after a failed link entry is already on the list: the profile-only call saves her game result and adds her to no list,
+       so no welcome flow fires (proved on our test profile Nov 29: 202, property saved, list membership unchanged). Everyone else joins as before. */
+    const body = j.tr ? { data: { type: 'profile', attributes: { email: j.email, properties: props } } }
+      : { data: { type: 'subscription', attributes: { custom_source: 'nopressure.world · ' + PLACE_ID, profile: { data: { type: 'profile', attributes: { email: j.email, properties: props } } } },
       relationships: { list: { data: { type: 'list', id: INTL ? DEST.intl : DEST.list } } } } };
-    const r = await fetch('https://a.klaviyo.com/client/subscriptions/?company_id=' + DEST.company, {
+    const r = await timed('https://a.klaviyo.com/client/' + (j.tr ? 'profiles' : 'subscriptions') + '/?company_id=' + DEST.company, {
       method: 'POST', headers: { 'Content-Type': 'application/vnd.api+json', 'revision': '2025-07-15' }, body: JSON.stringify(body)
-    });
+    }, 10000);
     if (!(r.status === 202 || r.ok)) throw new Error('status ' + r.status);
   }
   let busy = null;
@@ -377,10 +432,24 @@ const LIST = (() => {
   }
   return {
     EMAIL,
-    join(email, name) { const c = rec(); if (c && c.email === email) { c.name = name; save(c); } else save({ email, name, sent: false, done: null, sentDone: false }); return flush(); },
-    finish() { const c = rec(); if (!c) return; if (!c.done) { c.done = new Date().toISOString(); save(c); } return flush(); },
-    retry: flush,
-    shareUrl() { const c = rec(); return HOME + '/backstage/' + (c && c.sent ? '?ref=' + myCode() : ''); }
+    TOKEN: !!TOKEN,
+    join(email, name) { const c = rec(); if (c && c.email === email) { c.name = name; save(c); } else save({ email, name, sent: false, done: null, sentDone: false, tr: !!TOKEN }); return flush(); },
+    /* ON AIR. Resolves to how the player stands in the giveaway: 'in' (her finish is SAVED: the server or Klaviyo took it), 'retry' (her email is typed
+       but the save did not go through) or 'ask' (no way to know who she is yet). Never 'in' on a hope. */
+    async finish() {
+      const now = new Date().toISOString();
+      const c = rec(); if (c && !c.done) { c.done = now; save(c); }
+      const landed = () => { const j = rec(); return !!(j && j.email && j.sent && j.sentDone); };
+      const mail = c && c.email ? Promise.resolve(flush()).then(() => landed() || Promise.resolve(flush()).then(landed)) : Promise.resolve(false);   // one more try before saying it did not save
+      let linked = false;
+      if (TOKEN) { let e = ent(); if (!e || e.t !== TOKEN) e = { t: TOKEN, done: now, sent: false }; if (!e.done) e.done = now; saveEnt(e); linked = await sendEntry(); }
+      if (linked) return 'in';
+      if (c && c.email) return (await mail) ? 'in' : 'retry';
+      return 'ask';
+    },
+    email() { const c = rec(); return c && c.email ? c.email : ''; },
+    retry() { sendEntry(); return flush(); },
+    shareUrl() { const c = rec(); return HOME + '/backstage/' + (c && c.sent && !c.tr ? '?ref=' + myCode() : ''); }
   };
 })();
 LIST.retry();
@@ -817,17 +886,25 @@ function atDoor() {
   const s = document.createElement('form'); s.className = 'sheet'; s.id = 'doorForm'; s.noValidate = true;
   s.innerHTML = '<div class="eyebrow">Backstage · name on the door</div><h3>Who\'s on the call sheet?</h3>' +
     '<label for="nm">Your name<input id="nm" maxlength="14" autocomplete="given-name" placeholder="Your name"></label>' +
-    '<label for="em">Email (optional)<input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></label>' +
-    '<div class="err" id="doorerr"></div><button class="btn ox" type="submit" id="badge">Badge in</button><div class="note">Your email joins the NO PRESSURE trainee list. Under 18? Ask a parent first. <a href="https://nopressure.world/privacy.html" target="_blank" rel="noopener">Privacy</a></div>';
+    (LIST.TOKEN ? '' : '<label for="em">' + (GIVEAWAY ? 'Email · your giveaway entry' : 'Email (optional)') + '<input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"></label>') +
+    '<div class="err" id="doorerr"></div><button class="btn ox" type="submit" id="badge">Badge in</button><button class="skip" type="button" id="skip" hidden>Play without entering</button>' +
+    (LIST.TOKEN
+      ? '<div class="note">' + (GIVEAWAY ? 'You\'re on the trainee list. Finish the game and you\'re entered: 10 lucky trainees get our ear seeds, free. ' : 'You\'re on the trainee list. ') + '<a href="https://nopressure.world/privacy.html" target="_blank" rel="noopener">Privacy</a></div>'
+      : '<div class="note">' + (GIVEAWAY ? 'Finish the game and you\'re entered: 10 lucky trainees get our ear seeds, free. ' : '') + 'Your email joins the NO PRESSURE trainee list. Under 18? Ask a parent first. <a href="https://nopressure.world/privacy.html" target="_blank" rel="noopener">Privacy</a></div>');
   game.appendChild(s); game.style.touchAction = 'auto';
   later(250, () => { const nm = $('nm'); if (nm && matchMedia('(pointer:fine)').matches) nm.focus(); });
+  const enter = () => { s.remove(); game.style.touchAction = ''; badgeIn(); };
   s.addEventListener('submit', async ev => {
-    ev.preventDefault(); const n = $('nm').value.trim(), em = $('em').value.trim();
+    ev.preventDefault(); const n = $('nm').value.trim(), em = $('em') ? $('em').value.trim() : '';
     if (!n) { $('doorerr').textContent = 'Type a name for the door.'; $('nm').focus(); return; }
     if (em && !LIST.EMAIL.test(em)) { $('doorerr').textContent = 'That email looks off. Fix it or leave it empty.'; return; }
+    if (!em && GIVEAWAY && !LIST.TOKEN && !LIST.email() && $('skip').hidden) {   // nobody is left out of the draw without being told (an earlier join on this phone already counts)
+      $('doorerr').textContent = 'No email, no giveaway entry. Add it, or play without entering.'; $('skip').hidden = false; return;
+    }
     if (em) LIST.join(em.toLowerCase(), n);
-    NAME = n; s.remove(); game.style.touchAction = ''; badgeIn();
+    NAME = n; enter();
   });
+  $('skip').addEventListener('click', () => { const n = $('nm').value.trim(); if (!n) { $('doorerr').textContent = 'Type a name for the door.'; $('nm').focus(); return; } NAME = n; enter(); });
 }
 async function badgeIn() {
   const pl = $('plate'); pl.textContent = NAME; pl.classList.add('on'); sizeCardText(); access();
@@ -1092,7 +1169,7 @@ async function arrive() {
     const said = talk('idol', 'Right on time.', { auto: 1 });
     if (SEQ.air && SEQ.air.done) await seqPlay('air', SEQFPS, SEQ.air.n - 1); else await wait(3400);
     await said; await wait(900);
-    STATE = 'end'; bedFollow(); quiet(); show('end'); LIST.finish();
+    STATE = 'end'; bedFollow(); quiet(); show('end'); wrapEntry();
   });
 }
 function confetti() {
@@ -1105,10 +1182,29 @@ function confetti() {
 }
 
 /* ---------------------------------------------------------------- end */
+/* The giveaway on the wrap: "You're entered." once we know who finished, else one email field. GIVEAWAY = false removes every giveaway line. */
+const NOSAVE = 'That didn\'t save. Check your connection, then tap Enter again.';
+function entryShow(st) {
+  $('entryIn').hidden = !(GIVEAWAY && st === 'in'); $('entryForm').hidden = !(GIVEAWAY && (st === 'ask' || st === 'retry'));
+  if (st === 'retry') { if (!$('em2').value) $('em2').value = LIST.email(); $('enterr').textContent = NOSAVE; } else if (st === 'ask') $('enterr').textContent = '';
+  layout();   // the copy block just changed height: refit the drawing so it never sits over the buttons
+}
+async function wrapEntry() {
+  entryShow('');
+  let st = 'ask'; try { st = await LIST.finish(); } catch (e) {}
+  if (STATE === 'end') entryShow(st);
+}
+$('entryForm').addEventListener('submit', async ev => {
+  ev.preventDefault(); const em = $('em2').value.trim().toLowerCase();
+  if (!LIST.EMAIL.test(em)) { $('enterr').textContent = 'That email looks off.'; $('em2').focus(); return; }
+  $('enterr').textContent = ''; $('enter').disabled = true; LIST.join(em, NAME || 'Trainee');
+  let st = 'retry'; try { st = await LIST.finish(); } catch (e) {} $('enter').disabled = false;
+  entryShow(st === 'in' ? 'in' : 'retry');
+});
 $('again').addEventListener('click', () => { RUN++; seqStop(); $('dim').classList.remove('on'); game.classList.remove('lightsoff'); quiet(); ctrl(''); STATE = 'title'; bedFollow(); show('title'); });
 window.__np = { get state() { return STATE; }, get gl() { return PUP.on; },
   go(n) { RUN++; NAME = NAME || 'Test'; audioInit(); ({ tea: openTea, gua: openGua, ear: openEar, mu: openMakeup, look: openLook, stage: openStage })[n](); } };
-show('title');
+show('title'); $('gvTitle').hidden = !GIVEAWAY;
 $('share').addEventListener('click', async () => {      // the phone's share sheet; a desktop copies the link. A joiner's link carries their own code.
   const url = LIST.shareUrl();
   try { if (navigator.share) { await navigator.share({ title: 'NO PRESSURE · Backstage', text: 'You\'re the idol. Live at 8:45.', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }

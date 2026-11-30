@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Creator call — NO PRESSURE</title>
-<meta name="description" content="By application: US creators under 15K followers. Selected creators get the NO PRESSURE PR box.">
+<meta name="description" content="By application: US creators under 20K followers. Selected creators get the NO PRESSURE PR box.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://nopressure.world/creators/">
 <meta property="og:title" content="Creator call — NO PRESSURE">
@@ -35,14 +35,17 @@ h1{font-weight:500;letter-spacing:-.07em;word-spacing:.06em;line-height:.95;marg
 .word{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.055em;word-spacing:.12em;line-height:1;text-decoration:none}
 .word svg{width:22px;height:22px}
 
-.wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,100px);max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,56px) var(--gut) clamp(60px,8vw,110px)}
-.wrap>*{min-width:0}
-.cat{margin:0 0 18px;color:var(--pale)}
-.box{margin:28px 0 0;background:#1A1514;max-width:460px}
-.reqs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none;max-width:460px}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) var(--gut) clamp(60px,8vw,110px);text-align:center}
+.hero h1{font-size:clamp(44px,6vw,92px)}
+.cat{margin:0 0 16px;color:var(--pale)}
+.lede{margin:16px auto 0;max-width:none}
+.box{margin:clamp(28px,4vw,48px) auto 0;background:#120A0B;overflow:hidden}
+.box img{width:100%;height:auto}
+.reqs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px auto 0;padding:0;list-style:none}
 .reqs li{border:1px solid var(--line);padding:6px 10px}
-
-form{max-width:480px;padding-top:6px}
+.apply{max-width:480px;margin:clamp(40px,6vw,72px) auto 0;text-align:left}
+.apply-h{text-align:center;margin:0 0 6px;color:var(--pale)}
+form{padding-top:6px}
 .row{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding:14px 0 0}
 .row label{color:var(--pale)}
 .row label i{font-style:normal;opacity:.6;text-transform:none;letter-spacing:0}
@@ -72,7 +75,7 @@ form{max-width:480px;padding-top:6px}
 .err{margin:12px 0 0;font-size:14px;min-height:1em}
 .note{margin:12px 0 0;color:var(--pale);font-size:11px;text-transform:none;letter-spacing:.02em}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.done{display:none;gap:16px;align-items:flex-start;max-width:440px;padding-top:6px}
+.done{display:none;gap:16px;align-items:flex-start;max-width:440px;margin:0 auto;padding-top:6px}
 .done svg{width:34px;height:34px;flex:none;margin-top:2px}
 .done h2{font-weight:500;letter-spacing:-.05em;font-size:30px;margin:0 0 8px}
 .done p{margin:0 0 12px;font-size:16px;line-height:1.4;color:var(--pale)}
@@ -80,7 +83,7 @@ body.sent form{display:none}body.sent .done{display:flex}
 .foot{display:flex;justify-content:space-between;gap:18px;padding:20px var(--gut) calc(env(safe-area-inset-bottom,0px) + 24px);border-top:1px solid var(--line);color:var(--pale)}
 .foot a{text-decoration:none}
 
-@media (max-width:860px){.wrap{grid-template-columns:1fr}.box{margin-top:22px}}
+
 </style>
 </head>
 <body>
@@ -92,17 +95,23 @@ body.sent form{display:none}body.sent .done{display:flex}
 </header>
 
 <main class="wrap">
-  <section aria-labelledby="h">
-    <p class="mono cat">By application</p>
-    <h1 id="h">Under 15K followers? We're looking for you.</h1>
-    <p class="lede">Selected US creators get the NO PRESSURE PR box. You make one video.</p>
-    <figure class="box"><img src="pr-box-open.webp" width="1000" height="1250" alt="The NO PRESSURE PR box, open: a navy steam eye mask carton, a box of ear acupressure patches and a red ring gua sha in an oxblood case"></figure>
+  <section class="hero" aria-labelledby="h">
+    <p class="mono cat">Creator call · By application</p>
+    <h1 id="h">Under 20K followers?<br>Get the PR box.</h1>
+    <p class="lede">Selected US creators get the NO PRESSURE PR box and make one video.</p>
+    <figure class="box">
+      <picture>
+        <source media="(max-width: 760px)" srcset="pr-box-v.webp" width="1000" height="1250">
+        <img src="pr-box-h.webp" width="2000" height="1125" alt="The NO PRESSURE PR box, open: a navy steam eye mask carton, a box of ear acupressure patches and a red ring gua sha in an oxblood case">
+      </picture>
+    </figure>
     <ul class="reqs mono" aria-label="Requirements">
-      <li>1 video · 15 s+</li><li>1K+ followers</li><li>US only</li><li>Limited spots</li>
+      <li>1 video · 15 s+</li><li>1K–20K followers</li><li>US only</li><li>Limited spots</li>
     </ul>
   </section>
 
-  <section aria-label="Application">
+  <section class="apply" aria-label="Application">
+    <p class="mono apply-h">Apply</p>
     <form id="f" novalidate>
       <div class="row"><label class="mono" for="name">Name</label><input id="name" autocomplete="name" required placeholder="Your name"></div>
       <div class="row"><label class="mono" for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@email.com"></div>

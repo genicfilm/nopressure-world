@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Creator call — NO PRESSURE</title>
+<meta name="description" content="US creators under 15K followers: apply to make a video with NO PRESSURE ear acupressure patches.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://nopressure.world/creators/">
+<meta property="og:title" content="Creator call — NO PRESSURE">
+<meta property="og:description" content="US creators under 15K: we're looking for you.">
+<meta property="og:image" content="https://nopressure.world/img/og.jpg">
+<meta name="theme-color" content="#6E0A10">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* NO PRESSURE creator application (Cindy, Sun Nov 29 2026, Ryan GO: branded site page).
+   Same tokens as the home page. Submits to the NO PRESSURE CREATOR APPLICATION Google Form (formResponse, no-cors). */
+:root{--red:#6E0A10;--deep:#4A060A;--bone:#F5F2EE;--pale:#F5F2EEB3;--line:#F5F2EE66;
+--display:'Inter Tight',Arial,Helvetica,sans-serif;--mono:'IBM Plex Mono',Menlo,Consolas,monospace;--gut:max(20px,5vw)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--red);color:var(--bone);font-family:var(--display);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-weight:400;font-size:13px;letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{font-weight:500;letter-spacing:-.075em;word-spacing:.08em;line-height:.97;margin:0;text-wrap:balance}
+h1{font-size:clamp(52px,6vw,96px)}
+h3{letter-spacing:-.05em;line-height:1.02;font-size:clamp(28px,2.8vw,40px)}
+.lede{font-size:clamp(18px,1.6vw,23px);letter-spacing:-.025em;line-height:1.38;margin:0;max-width:34ch}
+
+.top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) var(--gut) 20px;background:var(--red)}
+.word{display:flex;align-items:center;gap:11px;font-weight:600;font-size:20px;letter-spacing:-.055em;word-spacing:.12em;line-height:1}
+.word svg{width:24px;height:24px}
+
+.wrap{display:grid;grid-template-columns:5fr 6fr;gap:clamp(32px,6vw,110px);max-width:1400px;margin:0 auto;
+  padding:clamp(28px,5vw,70px) var(--gut) clamp(70px,9vw,130px)}
+.wrap>*{min-width:0}
+.intro{position:sticky;top:90px;align-self:start}
+.cat{margin:0 0 22px}
+.intro h1{margin-bottom:26px}
+.x{width:min(78%,420px);margin:clamp(26px,4vw,48px) 0 clamp(22px,3vw,36px) -4%;filter:drop-shadow(0 4px 6px #14000359)}
+.reqs{list-style:none;margin:0;padding:0;max-width:440px}
+.reqs li{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.reqs li:last-child{border-bottom:1px solid var(--line)}
+.reqs span:last-child{color:var(--pale);text-align:right}
+
+form{max-width:620px}
+fieldset{border:0;margin:0 0 clamp(34px,4vw,52px);padding:0}
+legend{padding:0;margin:0 0 6px}
+.row{display:flex;flex-direction:column;border-bottom:1px solid var(--bone);padding:16px 0 0}
+.row label{color:var(--pale)}
+.row input{background:transparent;border:0;outline:0;padding:8px 0 12px;font-size:21px;letter-spacing:-.02em;color:var(--bone);border-radius:0;-webkit-appearance:none;appearance:none;width:100%}
+.row input::placeholder{color:#F5F2EE59}
+.row:focus-within{border-bottom-width:2px;margin-bottom:-1px}
+.pair{display:grid;grid-template-columns:3fr 2fr;gap:0 24px}
+.pair>*{min-width:0}
+.at{display:flex;align-items:baseline}.at b{font-weight:400;color:var(--pale);font-size:21px;padding-right:2px}
+.choice{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.choice label{position:relative;cursor:pointer}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice span{display:block;padding:11px 22px;border:1px solid var(--line);font-size:17px;letter-spacing:-.02em}
+.choice input:checked+span{background:var(--bone);color:var(--red);border-color:var(--bone)}
+.choice input:focus-visible+span{outline:2px solid var(--bone);outline-offset:3px}
+.agree{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-top:1px solid var(--line);cursor:pointer}
+.agree:last-of-type{border-bottom:1px solid var(--line)}
+.agree input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--bone);cursor:pointer}
+.agree strong{display:block;font-weight:500;font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
+.agree span{display:block;color:var(--pale);font-size:15px;line-height:1.4;letter-spacing:-.01em}
+.send{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--bone);color:var(--red);border:0;cursor:pointer;
+  padding:22px 24px;font-weight:500;font-size:24px;letter-spacing:-.05em}
+.send[disabled]{opacity:.6;cursor:default}
+.send svg{width:22px;height:22px;transition:transform .2s}.send:hover svg{transform:translate(3px,-3px)}
+.err{margin:14px 0 0;font-size:15px;min-height:1em}
+.note{margin:14px 0 0;color:var(--pale);font-size:11.5px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{display:none;gap:18px;align-items:flex-start;max-width:560px;padding-top:6px}
+.done svg{width:42px;height:42px;flex:none;margin-top:4px}
+.done h3{margin-bottom:10px}
+.done p{margin:0 0 14px;font-size:17px;line-height:1.4;color:var(--pale);letter-spacing:-.015em}
+.done a{border-bottom:1px solid var(--line);padding-bottom:2px}
+body.sent form{display:none}body.sent .done{display:flex}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px var(--gut) calc(env(safe-area-inset-bottom,0px) + 28px);border-top:1px solid var(--line);color:var(--pale)}
+.foot a{border-bottom:1px solid var(--line)}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  .intro{position:static}
+  .x{width:min(70%,320px);margin:24px auto 24px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="x" viewBox="0 0 80 80"><path fill="currentColor" d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/></symbol></svg>
+
+<header class="top">
+  <a class="word" href="/" aria-label="NO PRESSURE home"><svg aria-hidden="true"><use href="#x"/></svg>NO PRESSURE</a>
+  <span class="mono">Creator call</span>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="h">
+    <p class="mono cat">Creator call · US</p>
+    <h1 id="h">Under 15K followers? We're looking for you.</h1>
+    <p class="lede">Make one video with NO PRESSURE ear acupressure patches. A small silver X on a clear patch. Looks like a piercing. Nothing goes in.</p>
+    <img class="x" src="x-sticker.webp" width="820" height="697" alt="A NO PRESSURE ear patch: a silver X on a clear round sticker">
+    <ul class="reqs mono">
+      <li><span>Video</span><span>1 video · 15 s minimum</span></li>
+      <li><span>Followers</span><span>1K minimum</span></li>
+      <li><span>Where</span><span>US-based creators</span></li>
+      <li><span>Type</span><span>Gifted collaboration</span></li>
+    </ul>
+  </section>
+
+  <section aria-label="Application">
+    <form id="f" novalidate>
+      <fieldset>
+        <legend class="mono">01 · You</legend>
+        <div class="row"><label class="mono" for="name">Name</label><input id="name" name="name" autocomplete="name" required placeholder="Your name"></div>
+        <div class="row"><label class="mono" for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@email.com"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="mono">02 · Your accounts</legend>
+        <div class="pair">
+          <div class="row"><label class="mono" for="ig">Instagram</label><div class="at"><b>@</b><input id="ig" name="ig" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="username"></div></div>
+          <div class="row"><label class="mono" for="igf">Followers</label><input id="igf" name="igf" inputmode="numeric" required placeholder="e.g. 4,200"></div>
+        </div>
+        <div class="pair">
+          <div class="row"><label class="mono" for="tt">TikTok</label><div class="at"><b>@</b><input id="tt" name="tt" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="username or none"></div></div>
+          <div class="row"><label class="mono" for="ttf">Followers</label><input id="ttf" name="ttf" inputmode="numeric" placeholder="0 if none"></div>
+        </div>
+        <p class="mono" style="margin:22px 0 0;color:var(--pale)">Worked with us before?</p>
+        <div class="choice" role="radiogroup" aria-label="Worked with us before?">
+          <label><input type="radio" name="past" value="No" checked><span>No</span></label>
+          <label><input type="radio" name="past" value="Yes"><span>Yes</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="mono">03 · The agreement</legend>
+        <p class="mono" style="margin:0 0 10px;color:var(--pale)">This collaboration requires 1 video.</p>
+        <label class="agree"><input type="checkbox" id="a1" required><span><strong>Confidentiality</strong><span>If the creator transfers or provides the content brief to third parties without permission, this collaboration will be canceled.</span></span></label>
+        <label class="agree"><input type="checkbox" id="a2" required><span><strong>Use on NO PRESSURE's social media</strong><span>The contents provided by the creator can be used for marketing on NO PRESSURE's official channels such as IG, TikTok, etc.</span></span></label>
+        <label class="agree"><input type="checkbox" id="a3" required><span><strong>I'm in</strong><span>I confirm my participation in NO PRESSURE's campaign and agree to the terms.</span></span></label>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true"><label>Leave empty<input id="hp" tabindex="-1" autocomplete="off"></label></div>
+      <button class="send" type="submit" id="go"><span>Send application</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="note">We use your answers only to review your application. Questions? <a href="mailto:hello@nopressure.world">hello@nopressure.world</a> · <a href="/privacy.html">Privacy</a></p>
+    </form>
+
+    <div class="done" id="done" role="status" aria-live="polite" tabindex="-1">
+      <svg aria-hidden="true"><use href="#x"/></svg>
+      <div>
+        <h3>Application sent.</h3>
+        <p>We read every one. If it's a fit, we'll reach out by email or DM.</p>
+        <p><a href="https://www.instagram.com/nopressure.world/">Follow @nopressure.world</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot mono"><span>NO PRESSURE ENT.</span><a href="/">nopressure.world</a></footer>
+
+<script>
+(function(){
+  var FORM='https://docs.google.com/forms/d/e/1FAIpQLSfwT3lDl3lHJoDZGUdYUDy1wwOyKZEgW4oOwqsUAjHOONNUEQ/formResponse';
+  var f=document.getElementById('f'), err=document.getElementById('err'), go=document.getElementById('go');
+  function v(id){return (document.getElementById(id).value||'').trim()}
+  function handle(s){return s.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase()}
+  function count(s){var t=s.replace(/[^0-9kKmM.,]/g,'');return t||s}
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); err.textContent='';
+    if(v('hp')) return;
+    var miss=[];
+    if(!v('name')) miss.push('name');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) miss.push('a valid email');
+    if(!handle(v('ig'))) miss.push('your Instagram');
+    if(!v('igf')) miss.push('Instagram followers');
+    if(!(document.getElementById('a1').checked&&document.getElementById('a2').checked&&document.getElementById('a3').checked)) miss.push('the three agreements');
+    if(miss.length){err.textContent='Add '+miss.join(', ')+'.';return}
+    var past=(f.querySelector('input[name=past]:checked')||{}).value||'No';
+    var p=new URLSearchParams();
+    p.append('entry.1377057458',v('email'));
+    p.append('entry.540030780',v('name'));
+    p.append('entry.2082209349',handle(v('tt'))||'none');
+    p.append('entry.373257896',count(v('ttf'))||'0');
+    p.append('entry.1552772326',handle(v('ig')));
+    p.append('entry.1746964355',count(v('igf')));
+    p.append('entry.1967658998',past);
+    p.append('entry.1985074959','Yes, I agree.');
+    p.append('entry.67775719','Yes, I agree');
+    p.append('entry.1923695531','Yes, I agree to the terms');
+    p.append('pageHistory','0,1');
+    go.disabled=true; go.firstElementChild.textContent='Sending…';
+    fetch(FORM,{method:'POST',mode:'no-cors',body:p}).then(function(){
+      document.body.classList.add('sent'); window.scrollTo(0,0); document.getElementById('done').focus();
+    }).catch(function(){
+      go.disabled=false; go.firstElementChild.textContent='Send application';
+      err.textContent='That did not go through. Check your connection and try again.';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -315,6 +315,21 @@ html.hush .hero h1,html.hush .hero .lede,html.hush .hero .acts,html.hush .whispe
 .pair img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .pair figcaption{position:absolute;left:16px;bottom:14px;padding:6px 9px;background:var(--paper);color:var(--ink)}
 @media (max-width:599px){.pair{grid-template-columns:1fr}}
+/* who we are = the founders (Dec 3 2026): their quote beside their photo, then the story in three columns */
+.fdr .split-pic{background:#E8E8E9}
+.fdr .split-copy{gap:30px;padding-left:clamp(28px,5.5vw,96px)}
+.fq{margin:0;display:flex;flex-direction:column;gap:28px}
+.fq blockquote{margin:0}
+.fq blockquote p{font:500 clamp(22px,2.05vw,34px)/1.22 var(--display);letter-spacing:-.035em;word-spacing:.04em;text-wrap:pretty;max-width:30ch}
+.fq .nw{white-space:nowrap}
+.fq figcaption{display:flex;align-items:center;gap:14px;color:var(--ox)}
+.fq figcaption::before{content:"";width:36px;height:1.5px;background:currentColor}
+.story{padding-block:var(--sec);border-top:1px solid var(--ink-line)}
+.story h2{color:var(--ox);max-width:16ch}
+.story-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.4vw,56px);margin-top:clamp(40px,5vw,72px)}
+.story-cols p{padding-top:18px;border-top:1.5px solid var(--ox);font-size:clamp(16px,1.2vw,18px);line-height:1.55;letter-spacing:-.012em;max-width:40ch}
+.story-cols em{font-style:normal;font-weight:600}
+@media (max-width:899px){.fdr .split-copy{padding-left:var(--gl)}.story-cols{grid-template-columns:1fr;gap:28px}}
 
 /* ---------- PRODUCT PAGE ---------- */
 .pdp{display:grid;grid-template-columns:1.12fr 1fr}
@@ -863,33 +878,26 @@ body.joined .sbuy{display:none!important}
 <div class="view" data-view="who-we-are" hidden>
   <section class="page-head wrap" aria-labelledby="h-who">
     <div><p class="crumbs mono"><a href="#home">Home</a><span>/</span><span>Who we are</span></p><h1 id="h-who" class="h-xl" tabindex="-1">Who we are.</h1></div>
-    <p class="lede">The trainee in the next bunk who leans over after lights out and whispers, "Manager's asleep. Let's go."</p>
   </section>
-  <section class="split paper" aria-labelledby="h-letter">
-    <div class="who-pic"><img src="img/persona-stem.webp" width="1100" height="1375" loading="lazy" alt="A knotted cherry stem on an ear patch box on white sheets, beside a lipstick kiss"></div>
-    <div class="who-copy wrap">
-      <div><p class="eyebrow mono">The letter</p><h2 id="h-letter" data-split class="h-m">A love letter to K-pop. Mostly.</h2></div>
-      <div class="letter">
-        <p>We grew up on K-pop. The choreography, the discipline, the trainees who give years for one stage. We love all of it.</p>
-        <p>We also know the rulebook. Hand in your phone. No eating after 6 p.m. No social media. No dating, no piercings, no bad days on camera.</p>
-        <p><em>NO PRESSURE is the trainee in the next bunk who leans over after lights out and whispers, "Manager's asleep. Let's go."</em></p>
-        <p>We kept the secrets from backstage and left the rules there.</p>
-      </div>
-      <div><p class="eyebrow mono">What we believe</p>
-      <ul class="believe">
-        <li><b>We believe in dinner.</b><span>Even after 6 p.m.</span></li>
-        <li><b>We believe your phone is yours.</b><span>Text back.</span></li>
-        <li><b>We believe tired is allowed.</b><span>Nobody looks perfect at 2 a.m.</span></li>
-        <li><b>We believe in buying your own ring.</b><span>Dating ban or not.</span></li>
-        <li><b>We believe a rule you never agreed to is a suggestion.</b><span>Read it once. Then do what you want.</span></li>
-        <li><b>We believe you already debuted.</b><span>No audition. No contract.</span></li>
-      </ul></div>
+  <section class="split paper fdr" aria-labelledby="h-fdr">
+    <div class="split-pic"><img src="img/founders.webp" width="1440" height="1800" loading="lazy" alt="The founders, MJ and Ryan, sit back to back on two chairs in a white studio, both dressed in black"></div>
+    <div class="split-copy wrap">
+      <p class="eyebrow mono" id="h-fdr">From our founders</p>
+      <figure class="fq">
+        <blockquote><p>“We made <span class="nw">NO PRESSURE</span> for us as much as for you. We’re two introverts who said yes to everything and stressed about it later. We wanted a brand that tells you the opposite: you’re allowed to say no, skip the plan, and eat the late-night snack. Confidence first. No pressure.”</p></blockquote>
+        <figcaption class="mono">MJ &amp; Ryan</figcaption>
+      </figure>
     </div>
   </section>
-  <div class="pair">
-    <figure><img src="img/night-practice.webp" width="900" height="1125" loading="lazy" alt="A trainee in devil horns hides their face behind a towel on a practice room floor beside an ear patch box"><figcaption class="mono">12:40 AM · Practice room B</figcaption></figure>
-    <figure><img src="img/persona-cherry.webp" width="1100" height="1375" loading="lazy" alt="A halved cherry with a silver X ear patch where the pit was"><figcaption class="mono">Cherry, no pit</figcaption></figure>
-  </div>
+  <section class="story paper wrap" aria-labelledby="h-story">
+    <p class="eyebrow mono">Our story</p>
+    <h2 id="h-story" data-split class="h-m">We named our brand after the word we hated most.</h2>
+    <div class="story-cols">
+      <p>MJ and Ryan are two Koreans who met in college at UCLA. MJ is a beauty content creator, and her bathroom counter has always looked like a tiny Korean wellness store: ice rollers, gua sha, spoons in the freezer, all the little morning rituals she grew up with.</p>
+      <p>Both of them are introverts, and both are really bad at saying no. They say yes to the plan, the favor, the extra work, and stress about it later. And “no pressure” was one of their most hated words. People always say it right before they put a lot of pressure on you.</p>
+      <p>So they took it back. They didn’t want to make just another wellness thing. They wanted a brand about confidence, named after the word they hated most. Their first product: ear seeds that put a tiny press on your ear. <em>The only pressure you need today.</em></p>
+    </div>
+  </section>
   <section class="sec wrap" aria-labelledby="h-whocta" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
     <h2 id="h-whocta" data-split class="h-l">Break one tonight.</h2>
     <button class="btn" type="button" data-join>Get first access</button>
@@ -1343,7 +1351,7 @@ body.joined .sbuy{display:none!important}
   const trig = (el, start = 'top 88%') => ({ trigger: el, start });
   // how words arrive everywhere: softly, out of a blur, like something said under the breath
   const HUSH = { opacity: 0, y: 10, filter: 'blur(8px)', duration: 1.4, ease: 'power2.out', clearProps: 'filter,transform,opacity' };
-  const GROUPS = '.split-copy, .head2 .side, .band-row, .steps3, .believe, .letter, .how-steps, .specs dl, .qa, .faq-groups, .rules-end, .shop-bar';
+  const GROUPS = '.split-copy, .head2 .side, .band-row, .steps3, .believe, .letter, .how-steps, .specs dl, .qa, .faq-groups, .rules-end, .shop-bar, .story-cols';
   const rise = root => {
     root.querySelectorAll('[data-split]').forEach(h => G.from(splitWords(h, 'sw'), { ...HUSH, stagger: 0.05, scrollTrigger: trig(h) }));
     root.querySelectorAll(GROUPS).forEach(g => {

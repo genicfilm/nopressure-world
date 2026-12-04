@@ -333,6 +333,12 @@ html.hush .hero h1,html.hush .hero .lede,html.hush .hero .hero-join,html.hush .w
 .fq .nw{white-space:nowrap}
 .fq figcaption{display:flex;align-items:center;gap:14px;color:var(--ox)}
 .fq figcaption::before{content:"";width:36px;height:1.5px;background:currentColor}
+.fdr-head{grid-template-columns:1fr;padding-block:var(--sec-s)}
+.fdr-head h1{max-width:21ch;text-wrap:balance}
+.fdr .split-pic{aspect-ratio:1/1}
+.fdr .split-pic img{object-position:50% 100%}
+@media (max-width:899px){.fdr .split-pic{aspect-ratio:8/7}}
+.story .eyebrow+.story-cols{margin-top:clamp(20px,2.4vw,32px)}
 .story{padding-block:var(--sec);border-top:1px solid var(--ink-line)}
 .story h2{color:var(--ox);max-width:16ch}
 .story-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.4vw,56px);margin-top:clamp(40px,5vw,72px)}
@@ -921,8 +927,8 @@ body.joined .sbuy{display:none!important}
 
 <!-- ================= WHO WE ARE ================= -->
 <div class="view" data-view="who-we-are" hidden>
-  <section class="page-head wrap" aria-labelledby="h-who">
-    <div><p class="crumbs mono"><a href="#home">Home</a><span>/</span><span>Who we are</span></p><h1 id="h-who" class="h-xl" tabindex="-1">Who we are.</h1></div>
+  <section class="page-head wrap fdr-head" aria-labelledby="h-who">
+    <div><p class="crumbs mono"><a href="#home">Home</a><span>/</span><span>Who we are</span></p><h1 id="h-who" class="h-m" tabindex="-1">We named our brand after the word we hated most.</h1></div>
   </section>
   <section class="split paper fdr" aria-labelledby="h-fdr">
     <div class="split-pic"><img src="img/founders.webp" width="1440" height="1800" loading="lazy" alt="The founders, MJ and Ryan, sit back to back on two chairs in a white studio, both dressed in black"></div>
@@ -935,17 +941,21 @@ body.joined .sbuy{display:none!important}
     </div>
   </section>
   <section class="story paper wrap" aria-labelledby="h-story">
-    <p class="eyebrow mono">Our story</p>
-    <h2 id="h-story" data-split class="h-m">We named our brand after the word we hated most.</h2>
+    <p class="eyebrow mono" id="h-story">Our story</p>
     <div class="story-cols">
       <p>MJ and Ryan are two Koreans who met in college at UCLA. MJ is a beauty content creator, and her bathroom counter has always looked like a tiny Korean wellness store: ice rollers, gua sha, spoons in the freezer, all the little morning rituals she grew up with.</p>
       <p>Both of them are introverts, and both are really bad at saying no. They say yes to the plan, the favor, the extra work, and stress about it later. And “no pressure” was one of their most hated words. People always say it right before they put a lot of pressure on you.</p>
       <p>So they took it back. They didn’t want to make just another wellness thing. They wanted a brand about confidence, named after the word they hated most. Their first product: ear seeds that put a tiny press on your ear. <em>The only pressure you need today.</em></p>
     </div>
   </section>
-  <section class="sec wrap" aria-labelledby="h-whocta" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px">
-    <h2 id="h-whocta" data-split class="h-l">Break one tonight.</h2>
-    <button class="btn" type="button" data-join>Get first access</button>
+  <section class="split rev fdr-prod" aria-labelledby="h-whocta">
+    <div class="split-copy wrap">
+      <p class="eyebrow mono">The first one out</p>
+      <h2 id="h-whocta" data-split class="h-l">Looks pierced. Isn’t.</h2>
+      <p class="dim">A clear acupressure patch with a small silver X, worn where a piercing would go.</p>
+      <div class="acts"><button class="btn" type="button" data-join>Get first access</button><a class="mono ul" href="#ear-patches">See the ear patches</a></div>
+    </div>
+    <div class="split-pic"><img src="img/ear-2.webp" width="1000" height="1250" loading="lazy" alt="An ear wearing three silver X ear patches and a pearl stud"></div>
   </section>
   <section class="band" aria-label="X means no">
     <div class="wrap">
@@ -1111,7 +1121,7 @@ body.joined .sbuy{display:none!important}
   function eventId() { try { return crypto.randomUUID(); } catch (e) { return 'np-' + Date.now() + '-' + Math.random().toString(16).slice(2); } }
   async function subscribe(attrs, place, extra) {
     const pos = myPosition();
-    const props = Object.assign({ np_waitlist: true, np_signup_place: place, np_signup_page: location.hostname, np_form_variant: variant, np_code: myCode(), np_share_url: myLink(), np_geo: INTL ? 'intl' : 'us', np_tz: TZ.slice(0, 60) }, PLACE ? { np_country_guess: PLACE } : {}, pos ? { np_position: pos, np_rank: pos } : {}, utm, extra || {});
+    const props = Object.assign({ np_waitlist: true, np_signup_place: place, np_signup_page: location.hostname, np_signup_view: (decodeURIComponent(location.hash.slice(1)) || 'home').slice(0, 40), np_form_variant: variant, np_code: myCode(), np_share_url: myLink(), np_geo: INTL ? 'intl' : 'us', np_tz: TZ.slice(0, 60) }, PLACE ? { np_country_guess: PLACE } : {}, pos ? { np_position: pos, np_rank: pos } : {}, utm, extra || {});
     if (props.np_ref === props.np_code) delete props.np_ref;
     const profile = Object.assign({ properties: props }, attrs);
     const sends = DEST.map(async d => {
@@ -1497,6 +1507,7 @@ body.joined .sbuy{display:none!important}
     cleanups.forEach(f => f()); cleanups = [];
     if (pdpCleanup) { pdpCleanup(); pdpCleanup = null; }
     document.body.classList.toggle('on-shop', view === 'shop');
+    try { window.fbq && fbq('trackCustom', 'NPPageOpen', { page: view === 'product' ? h : view }); } catch (x) {}
     if (view === 'product') renderPdp(BY_SLUG[h]);
     $$('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
     pdpCleanup = sticky(view, view === 'product' ? BY_SLUG[h] : '');

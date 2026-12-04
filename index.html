@@ -146,6 +146,15 @@ li:nth-child(3n) .strike::after,.mq-item:nth-child(3n) .strike::after,.set-price
 .hero-copy .eyebrow{margin:0}
 .hero h1>span{display:block}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
+/* the list, on the first screen (Dec 4 2026) */
+.hero-join{width:100%;max-width:520px}
+.hero-join .join{gap:12px}
+.hero-join .row input{font-size:clamp(22px,2vw,28px)}
+.hero-join .status{min-height:0}
+.hero-join .status:empty{display:none}
+.hero-join .status.err{color:var(--bone);font-weight:600}
+.hero-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 26px;margin-top:6px}
+.hero-links .swap{align-self:auto}
 .tracks{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--bone-2);border-top:1px solid var(--line);padding-top:16px}
 .tracks a b{font-weight:500;color:var(--bone)}
 .tracks a:hover b{text-decoration:underline;text-underline-offset:4px}
@@ -158,9 +167,9 @@ li:nth-child(3n) .strike::after,.mq-item:nth-child(3n) .strike::after,.set-price
   .hero-copy{padding-block:22px 26px;gap:16px}
   .hero .acts .btn{flex:1 1 auto}
 }
-@media (max-width:759px){.hero h1{font-size:clamp(44px,12.4vw,58px)}.hero .lede{font-size:16px;line-height:1.4}.tracks{padding-top:12px;gap:4px 16px}}
+@media (max-width:759px){.hero h1{font-size:clamp(44px,12.4vw,58px)}.hero .lede{font-size:17px;line-height:1.4}.hero-join .consent{font-size:11px;line-height:1.45}.tracks{padding-top:12px;gap:4px 16px}}
 /* the whisper: the hero waits for the script to let it in softly (2.5 s failsafe in the page head) */
-html.hush .hero h1,html.hush .hero .lede,html.hush .hero .acts,html.hush .whisper,html.hush .hero-pic img{opacity:0}
+html.hush .hero h1,html.hush .hero .lede,html.hush .hero .hero-join,html.hush .whisper,html.hush .hero-pic img{opacity:0}
 .whisper{position:absolute;left:clamp(18px,3vw,44px);top:clamp(18px,3.4vw,52px);margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:.22em;font:500 clamp(19px,1.8vw,28px)/1.1 var(--display);letter-spacing:-.03em;word-spacing:.08em;color:var(--bone);text-shadow:0 1px 18px rgba(0,0,0,.6);pointer-events:none}
 .whisper span{display:block}
 .whisper .kr{font-size:.82em;color:var(--bone-2)}
@@ -745,8 +754,18 @@ body.joined .sbuy{display:none!important}
   <section class="hero" aria-labelledby="h-home">
     <div class="hero-copy wrap">
       <h1 id="h-home" class="h-xl" tabindex="-1"><span>Break a rule</span><span>tonight.</span></h1>
-      <p class="lede">K-pop trainees live by a rulebook. We're the voice that tells you to skip it. Ear patches that look like a piercing. Two more secrets are on the way.</p>
-      <div class="acts"><button class="btn" type="button" id="heroJoin" data-join>Get first access</button><a class="mono ul" href="#shop">See the drop</a></div>
+      <p class="lede">Ear acupressure patches, worn as a small silver X.</p>
+      <div class="hero-join" id="heroJoin">
+        <form class="join" id="join3" novalidate>
+          <div class="row" id="rowPhone3"><label class="sr" for="phone3">Phone number</label><input id="phone3" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number" maxlength="24"><button class="mono" type="submit">Text me ↗</button></div>
+          <div class="row" id="rowEmail3" hidden><label class="sr" for="email3">Email</label><input id="email3" name="email" type="email" autocomplete="email" placeholder="Your email" maxlength="254"><button class="mono" type="submit">Email me ↗</button></div>
+          <p class="status mono" id="status3" role="status" aria-live="polite"></p>
+          <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+          <p class="consent" id="consent3">Automated marketing texts from NO PRESSURE. Not a condition of purchase. Msg &amp; data rates may apply. STOP to end, HELP for help. <a href="/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+          <div class="hero-links"><button class="swap mono" type="button" id="swap3">Prefer email? ↗</button><a class="mono ul" href="#shop">See the drop</a></div>
+        </form>
+        <div class="acts hero-in" hidden><button class="btn" type="button" id="heroIn" data-join>You’re on the list</button><a class="mono ul" href="#shop">See the drop</a></div>
+      </div>
     </div>
     <div class="hero-pic">
       <img src="img/hero-whisper.webp" width="1400" height="1750" alt="Red lips whispering into an ear that wears three small silver X ear patches" fetchpriority="high">
@@ -1322,8 +1341,7 @@ body.joined .sbuy{display:none!important}
     // focus inside the tap so phones raise the keyboard (and offer the saved number) right away
     (isIn ? $('#jpDoneTitle') : auto ? $('#jpTitle') : joins.pop.focusEl()).focus({ preventScroll: true });
   };
-  // once per visit, on its own, after the first few seconds; never over the menu, never twice
-  setTimeout(() => { if (!popped && $('#menu').hidden && store.get('np_joined') !== '1') openJoin('', true); }, 3500);
+  // the pop-up opens on a tap only (Dec 4 2026): the first screen carries the form now
   const closeJoin = () => {
     if (vv) { vv.removeEventListener('resize', kb); vv.removeEventListener('scroll', kb); }
     $('#scrim').hidden = true; jp.hidden = true; lockOff();
@@ -1402,7 +1420,7 @@ body.joined .sbuy{display:none!important}
     G.timeline({ delay: 0.1 })
       .fromTo(img, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'power1.out' }, 0)
       .from(splitWords(hero.querySelector('h1'), 'sw'), { opacity: 0, y: 8, filter: 'blur(14px)', duration: 1.8, ease: 'power2.out', stagger: 0.16, clearProps: 'filter,transform' }, 0.3)
-      .from(hero.querySelectorAll('.lede, .acts'), { opacity: 0, y: 10, duration: 1.4, ease: 'power2.out', stagger: 0.15, clearProps: 'transform' }, 1.0)
+      .from(hero.querySelectorAll('.lede, .hero-join'), { opacity: 0, y: 10, duration: 1.0, ease: 'power2.out', stagger: 0.1, clearProps: 'transform' }, 0.45)
       .from(wh.children, { opacity: 0, x: 16, filter: 'blur(10px)', duration: 1.6, ease: 'power2.out', stagger: 0.75, clearProps: 'filter' }, 1.2);
     document.documentElement.classList.remove('hush');
     // scrolling leans in: the photo moves toward the ear, the whisper drifts into it and is gone
@@ -1559,7 +1577,7 @@ body.joined .sbuy{display:none!important}
       busy = true; btn.disabled = true; btn.textContent = 'Joining…';
       await Promise.race([countReady, new Promise(r => setTimeout(r, 1500))]);
       const eid = eventId();
-      const extra = Object.assign({ np_lead_event_id: eid, np_site: 'locked-v1' }, metaIds(), place === 'popup' ? { np_popup_item: popCtx.item || 'none', np_popup_how: popCtx.how || 'tap' } : {});
+      const extra = Object.assign({ np_lead_event_id: eid, np_site: 'locked-v2' }, metaIds(), place === 'popup' ? { np_popup_item: popCtx.item || 'none', np_popup_how: popCtx.how || 'tap' } : {});
       try {
         if (emailMode) { await subscribe({ email }, place + '-email', extra); store.set('np_email', '1'); store.set('np_email_addr', email); }
         else { await subscribe({ phone_number: phone, subscriptions: { sms: { marketing: { consent: 'SUBSCRIBED' } } } }, place, extra); store.set('np_phone', phone); }
@@ -1619,9 +1637,18 @@ body.joined .sbuy{display:none!important}
     renderDone();
     $('#join').hidden = true; $('#footDone').hidden = false;
     document.body.classList.add('joined');
+    { const pos = myPosition(); $('#join3').hidden = true; $('.hero-in').hidden = false; $('#heroIn').textContent = pos ? 'You’re #' + pos : 'You’re on the list'; }
+    if (place === 'hero') {
+      popped = true; lastFocus = $('#heroIn'); $('#jpCtx').hidden = true; $('#jpForm').hidden = true; $('#jpDone').hidden = false;
+      $('#scrim').hidden = false; jp.hidden = false; jp.scrollTop = 0; lockOn(); kb();
+      if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+      document.activeElement && document.activeElement.blur(); $('#jpDoneTitle').focus({ preventScroll: true });
+    }
     if (place === 'popup') { $('#jpForm').hidden = true; $('#jpDone').hidden = false; document.activeElement && document.activeElement.blur(); kb(); $('#jpDoneTitle').focus({ preventScroll: true }); }
   };
-  const joins = { foot: wireJoin('', 'footer'), pop: wireJoin('2', 'popup') };
+  const joins = { foot: wireJoin('', 'footer'), pop: wireJoin('2', 'popup'), hero: wireJoin('3', 'hero') };
+  // set each on-page form to its first mode now (outside the US = email only); the pop-up does this when it opens
+  joins.hero.reset(); joins.foot.reset();
   if (joined) allDone('');
 
   // share your link: the phone's share sheet, else copy it

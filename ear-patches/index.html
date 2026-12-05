@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="20261204-e87e588d"><head>
+<html lang="en" data-build="20261204-cc070628"><head>
 <!-- Built file: do not edit. Change the source (base-index.html) and rebuild; a hand edit here is overwritten and misses the other pages. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- np-locked-site -->
@@ -419,6 +419,7 @@ li:nth-child(3n) .strike::after,.mq-item:nth-child(3n) .strike::after,.set-price
 .acc summary::-webkit-details-marker{display:none}
 .acc summary .xm,.qa summary .xm{width:14px;height:14px;transform:rotate(45deg);transition:transform .3s var(--ease)}
 .acc details[open] summary .xm,.qa details[open] summary .xm{transform:rotate(0)}
+.acc details.closing summary .xm,.qa details.closing summary .xm{transform:rotate(45deg)}
 .acc details p{padding:0 0 18px;line-height:1.55;max-width:48ch}
 .upsell{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:18px;background:var(--night)}
 .upsell b{display:block;font:600 17px/1.2 var(--display);letter-spacing:-.02em;word-spacing:.06em}
@@ -1072,6 +1073,35 @@ body.joined .sbuy{display:none!important}
     $$('#shopGrid .card').forEach(c => { const on = f === 'all' || c.dataset.cat === f; c.hidden = !on; if (on) n++; });
     $('#count').textContent = `${n} product${n === 1 ? '' : 's'}`;
     if (MOTION) ST.refresh();
+  });
+
+  /* ---------- questions: one open at a time, opening and closing eased ---------- */
+  const accRun = new WeakMap(), ACC_EASE = 'cubic-bezier(.2,.8,.2,1)';
+  const accSet = (d, open) => {
+    const s = d.querySelector('summary'), kids = [...d.children].slice(1), from = d.getBoundingClientRect().height, was = accRun.get(d);
+    if (was) { accRun.delete(d); was.forEach(a => a.cancel()); }
+    d.classList.toggle('closing', !open);
+    if (reduce || !d.animate) { d.open = open; d.classList.remove('closing'); d.style.overflow = ''; return; }
+    d.open = true; d.style.overflow = 'hidden';
+    const to = open ? d.getBoundingClientRect().height : s.getBoundingClientRect().height + (d.offsetHeight - d.clientHeight);
+    const run = [d.animate({ height: [from + 'px', to + 'px'] }, { duration: open ? 460 : 340, easing: ACC_EASE })]
+      .concat(kids.map(k => open ? k.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 420, delay: 70, easing: ACC_EASE, fill: 'backwards' }) : k.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' })));
+    accRun.set(d, run);
+    run[0].onfinish = () => { if (accRun.get(d) !== run) return; accRun.delete(d); if (!open) d.open = false; d.classList.remove('closing'); d.style.overflow = ''; run.forEach(a => a.cancel()); };
+  };
+  document.addEventListener('click', e => {
+    const s = e.target.closest && e.target.closest('.qa summary, .acc summary'); if (!s) return;
+    e.preventDefault();
+    const d = s.parentElement, opening = !d.open || d.classList.contains('closing'), y0 = s.getBoundingClientRect().top;
+    const scope = d.closest('.acc') || d.closest('.view') || document;
+    const others = opening ? [...scope.querySelectorAll(d.closest('.acc') ? 'details[open]' : '.qa details[open]')].filter(o => o !== d && !o.classList.contains('closing')) : [];
+    others.forEach(o => accSet(o, false)); accSet(d, opening);
+    if (!others.some(o => o.compareDocumentPosition(d) & 4)) return;
+    /* a question above is closing: keep the tapped one under the finger */
+    let live = true; const t0 = performance.now(), stop = () => { live = false; };
+    const hold = () => { if (!live) return; const dy = s.getBoundingClientRect().top - y0; if (Math.abs(dy) > .5) { if (lenis) lenis.scrollTo(scrollY + dy, { immediate: true, force: true }); else scrollTo({ top: scrollY + dy, behavior: 'instant' }); } if (!reduce && performance.now() - t0 < 520) requestAnimationFrame(hold); };
+    ['wheel', 'touchmove'].forEach(v => addEventListener(v, stop, { once: true, passive: true }));
+    hold();
   });
 
   /* ---------- FAQ page ---------- */

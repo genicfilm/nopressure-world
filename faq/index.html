@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="20261204-cc070628"><head>
+<html lang="en" data-build="20261204-d9c047a2"><head>
 <!-- Built file: do not edit. Change the source (base-index.html) and rebuild; a hand edit here is overwritten and misses the other pages. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- np-locked-site -->
@@ -127,10 +127,12 @@ li:nth-child(3n) .strike::after,.mq-item:nth-child(3n) .strike::after,.set-price
 .mini:hover img{opacity:.85}
 .mega-side{display:flex;flex-direction:column;gap:14px;padding-left:24px}
 .mega-side p{font:400 14px/1.45 var(--display);letter-spacing:-.01em;text-transform:none;color:var(--bone-2)}
-.nav>.menu-btn,.nav>.m{display:none}
+.nav>.menu-btn{display:none}
 @media (max-width:899px){
   .nav .d{display:none}
-  .nav>.menu-btn,.nav>.m{display:flex}
+  /* phone: logo, Join, menu icon (Shop is the first line inside the menu) */
+  .nav>.menu-btn{display:flex;justify-content:flex-end;width:44px;margin-left:-8px}
+  .nav>.menu-btn svg{display:block}
   .nav{gap:18px}
   .logo{width:124px}
 }
@@ -769,9 +771,8 @@ body.joined .sbuy{display:none!important}
       <a class="d" href="/the-rules/" data-nav="the-rules">The rules</a>
       <a class="d" href="/who-we-are/" data-nav="who-we-are">Who we are</a>
       <a class="d" href="/faq/" data-nav="faq" aria-current="page">FAQ</a>
-      <a class="m" href="/shop/" data-nav="shop">Shop</a>
-      <button class="menu-btn" type="button" id="menuBtn" aria-haspopup="dialog" aria-controls="menu">Menu</button>
       <button type="button" id="joinBtn" data-join aria-haspopup="dialog"><span>Join<span class="jl"> the list</span></span></button>
+      <button class="menu-btn" type="button" id="menuBtn" aria-label="Menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 22 12" width="22" height="12" aria-hidden="true"><path d="M0 1h22M0 11h22" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
     </nav>
   </div>
   <span class="prog" id="prog" aria-hidden="true"></span>

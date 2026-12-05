@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="20261204-d9c047a2"><head>
+<html lang="en" data-build="20261204-acd5f4a4"><head>
 <!-- Built file: do not edit. Change the source (base-index.html) and rebuild; a hand edit here is overwritten and misses the other pages. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>!function(){var m={shop:'/shop/','the-rules':'/the-rules/','who-we-are':'/who-we-are/',faq:'/faq/','ear-patches':'/ear-patches/'},h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(m[h]){window.__npHop=1;location.replace(m[h]+location.search)}}()</script>
 <link rel="preload" as="image" href="/img/hero-whisper-960.webp" imagesrcset="/img/hero-whisper-640.webp 640w, /img/hero-whisper-960.webp 960w, /img/hero-whisper-1200.webp 1200w, /img/hero-whisper.webp 1400w" imagesizes="(max-width: 899px) 100vw, 50vw" fetchpriority="high">
@@ -925,7 +925,7 @@ body.joined .sbuy{display:none!important}
 <footer>
   <section class="list" aria-labelledby="h-list">
     <div class="list-in wrap">
-      <div><p class="eyebrow mono">The list</p><h2 id="h-list" data-split class="h-l">Texts after lights out.</h2><p class="sub">New drops go to the list first. One text when the doors open.</p></div>
+      <div><p class="eyebrow mono">The list</p><h2 id="h-list" data-split class="h-l">Texts after lights out.</h2><p class="sub">New drops go to the list first. A few texts, then the doors.</p></div>
       <form class="join" id="join" novalidate onsubmit="return false">
         <div class="row" id="rowPhone"><label class="sr" for="phone">Phone number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number"><button class="mono" type="submit">Text me ↗</button></div>
         <div class="row" id="rowEmail" hidden><label class="sr" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Your email"><button class="mono" type="submit">Email me ↗</button></div>
@@ -972,7 +972,7 @@ body.joined .sbuy{display:none!important}
   <div id="jpForm">
     <p class="eyebrow mono"><span class="kr" lang="ko">쉿</span> The list</p>
     <h2 id="jpTitle" tabindex="-1">The list shops first.</h2>
-    <p class="jp-sub">Leave your number. One text when the doors open. Nothing else.</p>
+    <p class="jp-sub">Leave your number. A few texts, then the doors.</p>
     <div class="jp-ctx" id="jpCtx" hidden><img id="jpImg" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1000'%20height='1250'/%3E" width="1000" height="1250" alt=""><div><b id="jpName"></b><span class="mono" id="jpMeta"></span></div><span class="mono jp-tag" id="jpTag">Opens soon</span></div>
     <form class="join" id="join2" novalidate onsubmit="return false">
       <div class="row" id="rowPhone2"><label class="sr" for="phone2">Phone number</label><input id="phone2" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number"><button class="mono" type="submit">Text me ↗</button></div>
@@ -1585,9 +1585,9 @@ body.joined .sbuy{display:none!important}
     const H = inPop ? 'h2' : 'h3', id = inPop ? 'jpDoneTitle' : 'footDoneTitle';
     let line, more = '';
     if (INTL) line = 'We don’t ship to ' + (PLACE || 'you') + ' yet. You’ll be the first to know when we do.';
-    else if (gavePhone && gaveEmail) line = 'One text when the doors open. Nothing else.';
-    else if (gavePhone) { line = 'One text when the doors open. Email too?'; more = '<form class="join dn-more" data-step="email" novalidate><div class="row"><label class="sr" for="dnE' + id + '">Email address</label><input id="dnE' + id + '" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" maxlength="254"><button class="mono" type="submit">Add ↗</button></div><p class="status mono" role="status" aria-live="polite"></p></form>'; }
-    else { line = 'One email when the doors open. Text too?'; more = '<form class="join dn-more" data-step="phone" novalidate><div class="row"><label class="sr" for="dnP' + id + '">Mobile number</label><input id="dnP' + id + '" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number" maxlength="24"><button class="mono" type="submit">Add ↗</button></div><p class="consent">By adding your number you agree to receive automated marketing texts from NO PRESSURE at this number. Consent isn’t a condition of purchase. Msg &amp; data rates may apply. Reply STOP to leave, HELP for help. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></p><p class="status mono" role="status" aria-live="polite"></p></form>'; }
+    else if (gavePhone && gaveEmail) line = 'A few texts, then the doors.';
+    else if (gavePhone) { line = 'A few texts, then the doors. Email too?'; more = '<form class="join dn-more" data-step="email" novalidate><div class="row"><label class="sr" for="dnE' + id + '">Email address</label><input id="dnE' + id + '" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" maxlength="254"><button class="mono" type="submit">Add ↗</button></div><p class="status mono" role="status" aria-live="polite"></p></form>'; }
+    else { line = 'A few emails, then the doors. Text too?'; more = '<form class="join dn-more" data-step="phone" novalidate><div class="row"><label class="sr" for="dnP' + id + '">Mobile number</label><input id="dnP' + id + '" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number" maxlength="24"><button class="mono" type="submit">Add ↗</button></div><p class="consent">By adding your number you agree to receive automated marketing texts from NO PRESSURE at this number. Consent isn’t a condition of purchase. Msg &amp; data rates may apply. Reply STOP to leave, HELP for help. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></p><p class="status mono" role="status" aria-live="polite"></p></form>'; }
     const ref = INTL ? 'Know someone who’d wear it? Send them the link.' : 'The list shops first, top down. Every friend who joins through your link moves you up 5.';
     return `<${H} id="${id}" class="dn-h" tabindex="-1">${pos ? 'You’re #' + pos + '.' : 'You’re on the list.'}</${H}>
       <p class="jp-sub dn-line">${line}</p>${more}

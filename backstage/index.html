@@ -63,6 +63,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ox); outlin
 .glc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .canvas.gl > img.art { visibility: hidden; }
 .seqc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.steam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .canvas.seq > img.art { visibility: hidden; }
 .glc { transition: opacity .7s ease; }
 .corrsign { position: absolute; border-radius: 4px; pointer-events: none; box-shadow: 0 0 18px 6px rgba(214, 30, 40, .35); animation: hum 3.2s ease-in-out infinite; }
@@ -213,17 +214,18 @@ svg.leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 
       <section class="scene" id="hub" hidden>
         <div class="frame" data-crop="0.07,0.03,0.94,1"><div class="canvas" data-ar="1.1429">
-          <img class="art" src="img/hub.jpg" alt="She sits at the bulb mirror. On the table: an iced lemon green tea, a red tulip ring gua sha with the NO PRESSURE logo, the red NO PRESSURE box and a sheet of X patches.">
-          <button class="hot" id="hotTea" type="button" style="left:52%;top:58%"><span class="lb">Iced Lemon Green Tea</span></button>
+          <img class="art" src="img/hub.jpg" alt="She sits at the bulb mirror. On the table: a navy NO PRESSURE steam eye mask pouch, a red tulip ring gua sha with the NO PRESSURE logo, the red NO PRESSURE box and a sheet of X patches.">
+          <button class="hot" id="hotMask" type="button" style="left:51.6%;top:56.6%"><span class="lb">Steam Eye Mask</span></button>
           <button class="hot" id="hotGua" type="button" style="left:60.8%;top:64.2%"><span class="lb">Gua Sha</span></button>
           <button class="hot key" id="hotNP" type="button" style="left:72.2%;top:59.5%"><span class="lb">NO PRESSURE Ear Patches</span></button>
         </div></div>
       </section>
 
-      <section class="scene" id="tea" hidden>
-        <div class="frame feather" data-crop="0.02,0.26,0.98,0.985"><div class="canvas" data-ar="0.75">
-          <img class="art" id="teaImg" src="img/tea.jpg" alt="She sips the iced lemon green tea, eyes closed.">
-          <canvas class="seqc" id="seq-tea"></canvas>
+      <section class="scene" id="mask" hidden>
+        <div class="frame feather" data-crop="0.02,0.27,0.98,0.985"><div class="canvas" data-ar="0.8" id="maskCanvas" data-steam="0.5,0.55,0.26">
+          <img class="art" id="maskA" src="img/mask_a.jpg" alt="She holds up the navy NO PRESSURE steam eye mask.">
+          <img class="art" id="maskB" src="img/mask_b.jpg" alt="She wears the steam eye mask over her eyes. Soft steam rises." style="opacity:0;transition:opacity .35s ease">
+          <canvas class="steam" id="steam"></canvas>
         </div></div>
       </section>
 
@@ -699,10 +701,11 @@ const PUP = { p: { walkAlpha: 1 }, on: false };
 // how much of the show you hear, by where she is (the v11 idea, by scene instead of by position)
 function bedFollow() {
   if (!AC || !SOUND) return;
-  const M = { title: [320, 0.0001], corr: [300, 0.42], door: [300, 0.42], hub: [420, 0.32], tea: [420, 0.3], gua: [420, 0.3], ear: [420, 0.28],
+  const M = { title: [320, 0.0001], corr: [300, 0.42], door: [300, 0.42], hub: [420, 0.32], mask: [420, 0.3], gua: [420, 0.3], ear: [420, 0.28],
     mu: [620, 0.34], look: [900, 0.38], stagein: [700, 0.42], stagewalk: [700 + 1600 * SW.x, 0.42 + 0.2 * SW.x], stage: [1500, 0.5], air: [14000, 0.78], end: [260, 0.22] };
   const m = M[STATE] || [420, 0.32]; bedTo(m[0], m[1], STATE === 'air' ? 0.08 : 0.4);
 }
+function warm() { if (!AC || !SOUND) return; const t = AC.currentTime + 0.01; nz(t, 0.34, SFX, 0.018, 'lowpass', 1300, 0.7, 0.12); }
 function sip() { if (!AC || !SOUND) return; const t = AC.currentTime + 0.01; osc('sine', 340, t, 0.12, SFX, 0.12, 0.01, 190); nz(t, 0.05, SFX, 0.04, 'bandpass', 900, 2); }
 function setSoundBtn() { const b = $('snd'); b.textContent = SOUND ? 'SOUND ON' : 'SOUND OFF'; b.setAttribute('aria-pressed', String(SOUND)); }
 setSoundBtn();
@@ -745,7 +748,7 @@ addEventListener('resize', layout);
 
 /* ---------------------------------------------------------------- HUD, scenes, talk */
 function hud(time, chip, kind) { $('hud').hidden = false; $('clock').textContent = time; const c = $('chip'); c.textContent = chip; c.className = 'chip' + (kind ? ' ' + kind : ''); }
-const SCENES = ['corr', 'hub', 'tea', 'gua', 'ear', 'mu', 'look', 'stage'];
+const SCENES = ['corr', 'hub', 'mask', 'gua', 'ear', 'mu', 'look', 'stage'];
 function show(id) {
   if (typeof dragClear === 'function') dragClear();                     // never carry a floating patch into the next scene
   SCENES.forEach(s => { $(s).hidden = s !== id; });
@@ -801,7 +804,7 @@ function quiet() { clearInterval(talkT); $('dlg').classList.add('quiet'); talkNe
 $('dlg').addEventListener('click', () => { if (talkNext) talkNext(); });
 
 /* ---------------------------------------------------------------- loading */
-const FILES = ['w/body.webp', 'w/legB.webp', 'w/bootB.webp', 'w/legF.webp', 'w/bootF.webp', 'stage_empty.jpg', 'corr.jpg', 'walk.webp', 'hub.jpg', 'tea.jpg', 'gua_a.jpg', 'gua_b.jpg', 'ear.jpg', 'makeup.jpg', 'look.jpg', 'stage.jpg', 'end.jpg', 'patch.webp', 'por_idol.jpg', 'por_mgr.jpg'];
+const FILES = ['w/body.webp', 'w/legB.webp', 'w/bootB.webp', 'w/legF.webp', 'w/bootF.webp', 'stage_empty.jpg', 'corr.jpg', 'walk.webp', 'hub.jpg', 'mask_a.jpg', 'mask_b.jpg', 'gua_a.jpg', 'gua_b.jpg', 'ear.jpg', 'makeup.jpg', 'look.jpg', 'stage.jpg', 'end.jpg', 'patch.webp', 'por_idol.jpg', 'por_mgr.jpg'];
 let loaded = 0;
 Promise.all(FILES.map(f => new Promise(res => { const im = new Image(); IMGS[f] = im; im.onload = im.onerror = () => { loaded++; $('play').textContent = 'Loading ' + Math.round(loaded / FILES.length * 100) + '%'; res(); }; im.src = 'img/' + f; })))
   .then(() => { $('play').disabled = false; $('play').textContent = 'Play'; });
@@ -871,11 +874,11 @@ async function start() {
   RUN++; audioInit(); NAME = ''; STATE = 'corr'; step = 0; placed = 0;
   Object.assign(W8, { x: 0.26, tx: null, hold: false, vx: 0, ph: 0, face: 1, amp: 0 });
   $('plate').classList.remove('on'); $('plate').textContent = ''; $('doorRing').hidden = false; $('mission').hidden = false;
-  ['hotTea', 'hotGua', 'hotNP'].forEach(id => { $(id).classList.remove('done'); $(id).disabled = true; });
+  ['hotMask', 'hotGua', 'hotNP'].forEach(id => { $(id).classList.remove('done'); $(id).disabled = true; });
   resetEar(); ctrl(''); quiet();
   await cut('corr'); hud('06:40 AM', 'LIVE 08:45', 'rec'); drawWalker(); placeCam(true);
   bedStart(); bedFollow();
-  seqLoad('tea'); seqLoad('gua');
+  seqLoad('gua');
   await talk('idol', 'Okay. 6:40. Live at 8:45. Let\'s go!', { auto: 1500 });
 }
 $('play').addEventListener('click', start);
@@ -917,17 +920,17 @@ async function badgeIn() {
   STATE = 'hub'; await cut('hub'); hud('06:45 AM', 'THE VANITY'); bedFollow(); hubStep(); seqLoad('mu'); seqLoad('air');
 }
 
-/* ---------------------------------------------------------------- 3. the vanity: tea, gua sha, then the secret */
+/* ---------------------------------------------------------------- 3. the vanity: steam eye mask, gua sha, then the secret */
 let step = 0;
-const HOTS = ['hotTea', 'hotGua', 'hotNP'];
+const HOTS = ['hotMask', 'hotGua', 'hotNP'];
 async function hubStep() {
   STATE = 'hub'; ctrl('');
   HOTS.forEach((id, k) => { $(id).disabled = k !== step; $(id).classList.toggle('done', k < step); });
   requestAnimationFrame(clampLabels);
-  const lines = ['Tea first. Tap the <em>Iced Lemon Green Tea</em>.', 'Now the <em>Gua Sha</em>.', 'And my secret: <em>NO PRESSURE Ear Patches</em>. Don\'t tell anyone.'];
+  const lines = ['Eyes first. Tap the <em>Steam Eye Mask</em>.', 'Now the <em>Gua Sha</em>.', 'And my secret: <em>NO PRESSURE Ear Patches</em>. Don\'t tell anyone.'];
   await talk('idol', lines[step], { auto: 1 });
 }
-$('hotTea').addEventListener('click', () => { if (STATE === 'hub' && step === 0) { tap(); openTea(); } });
+$('hotMask').addEventListener('click', () => { if (STATE === 'hub' && step === 0) { tap(); openMask(); } });
 $('hotGua').addEventListener('click', () => { if (STATE === 'hub' && step === 1) { tap(); openGua(); } });
 $('hotNP').addEventListener('click', () => { if (STATE === 'hub' && step === 2) { tap(); openEar(); } });
 
@@ -954,7 +957,7 @@ function holdButton(label, secs, onTick, onDone, onHold, onProg) {
 }
 /* ---------------------------------------------------------------- the clips: our drawings animated (Seedance), cut into frames.
    Your hold / swipe plays them, like v11's rendered frames. Until a clip's frames are in, the still drawing shows. */
-const SEQN = {"tea": 61, "gua": 61, "air": 61, "mu": 61};                      // { tea: n, gua: n, mu: n, air: n }
+const SEQN = {"gua": 61, "air": 61, "mu": 61};                      // { gua: n, mu: n, air: n }
 const SEQFPS = 12, GUA_END = 38;               // gua clip: the stone reaches her cheekbone at frame 38, then her eyes close
 const SEQ = {};
 function seqLoad(name) {
@@ -983,19 +986,50 @@ function seqTick(dt) {
       if (hit) { const cb = PLAY.cb; PLAY.v = 0; PLAY.cb = null; cb && cb(); }
     }
   }
-  ['tea', 'gua', 'mu', 'air'].forEach(n => { const S = SEQ[n]; if (S && S.done && S.drawn < 0 && !$(n === 'air' ? 'stage' : n).hidden) seqShow(n, S.i); });
+  ['gua', 'mu', 'air'].forEach(n => { const S = SEQ[n]; if (S && S.done && S.drawn < 0 && !$(n === 'air' ? 'stage' : n).hidden) seqShow(n, S.i); });
 }
 function seqStop() { PLAY.v = 0; PLAY.cb = null; }
 const gua = { n: 0, y0: null, p: 0, busy: false };
-async function openTea() {
-  STATE = 'tea'; seqLoad('tea'); if (SEQ.tea) SEQ.tea.i = 0, SEQ.tea.drawn = -1; await cut('tea'); hud('06:46 AM', 'ROUTINE'); bedFollow();
-  talk('idol', 'Hold it so I can sip. Hydration first!', { auto: 1 });
-  const n = SEQN.tea, secs = 3.6;
-  holdButton('Press and hold to sip', secs, () => sip(), async () => {
-    seqShow('tea', n - 1); shine(false); ctrl('');
-    await talk('idol', 'Mmm, so refreshing! Gotta stay hydrated before the big stage!');
-    step = 1; await cut('hub'); hud('06:49 AM', 'THE VANITY'); bedFollow(); hubStep();
-  }, null, p => seqShow('tea', p * (n - 1)));
+/* v10 (Ryan, Dec 5: "instead of [tea] ... our eye patches ... steaming"): the steam eye mask. Two drawings (holding it, wearing it);
+   the hold settles it on her eyes, then the steam builds. Steam = soft wisps on a canvas over the drawing (the drawing itself never bends). */
+const STEAM = { on: false, lvl: 0, want: 0, raf: 0, lt: 0, t: 0 };
+function steamSet(v) { STEAM.want = Math.max(0, Math.min(1, v)); }
+function steamStart() {        // three soft hand-drawn steam lines rising off the mask, flowing upward; strength follows the hold
+  const cv = $('steam'); STEAM.on = true; STEAM.lvl = 0; STEAM.lt = 0; STEAM.t = 0; if (reduce) return;
+  const f = now => {
+    if (!STEAM.on) return; STEAM.raf = requestAnimationFrame(f);
+    const dt = Math.min(0.05, (now - (STEAM.lt || now)) / 1000); STEAM.lt = now; STEAM.t += dt;
+    STEAM.lvl += (STEAM.want - STEAM.lvl) * Math.min(1, dt * 2.4);
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const L = STEAM.lvl; if (L < 0.02) return;
+    const [sx, sy, sw] = ($('maskCanvas').dataset.steam || '0.5,0.55,0.26').split(',').map(Number);
+    const len = h * (0.10 + 0.12 * L), lw = Math.max(2, w * 0.011);
+    [-0.32, 0, 0.32].forEach((o, k) => {
+      const x0 = (sx + o * sw) * w, y0 = sy * h - h * 0.012 * (k === 1 ? 1.6 : 0.4), ph = k * 2.1 + STEAM.t * 2.6;
+      const breathe = 0.75 + 0.25 * Math.sin(STEAM.t * 1.3 + k * 1.7);
+      g.beginPath();
+      for (let i = 0; i <= 24; i++) { const u = i / 24, y = y0 - u * len * breathe, x = x0 + Math.sin(u * 7.5 - ph) * w * 0.018 * (0.4 + u); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      const gr = g.createLinearGradient(0, y0, 0, y0 - len);
+      gr.addColorStop(0, 'rgba(255,253,250,0)'); gr.addColorStop(0.22, 'rgba(255,253,250,' + (0.85 * L) + ')'); gr.addColorStop(1, 'rgba(255,253,250,0)');
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.shadowColor = 'rgba(110,80,70,' + (0.35 * L) + ')'; g.shadowBlur = lw * 1.6;          // a faint warm edge, so the line reads on light paper too
+      g.strokeStyle = gr; g.lineWidth = lw; g.stroke(); g.shadowBlur = 0;
+    });
+  };
+  STEAM.raf = requestAnimationFrame(f);
+}
+function steamStop() { STEAM.on = false; cancelAnimationFrame(STEAM.raf); const cv = $('steam'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+async function openMask() {
+  STATE = 'mask'; $('maskB').style.opacity = 0; steamSet(0); await cut('mask'); hud('06:46 AM', 'ROUTINE'); bedFollow(); steamStart();
+  talk('idol', 'Warm eyes before the bright lights. Hold it on for me!', { auto: 1 });
+  let on = false; const putOn = () => { if (on) return; on = true; $('maskB').style.opacity = 1; };
+  holdButton('Press and hold to warm it up', 3.6, () => warm(), async () => {
+    putOn(); steamSet(1); shine(false); ctrl('');
+    await talk('idol', 'Mmm, so warm and cozy. Okay, close-up ready!');
+    steamSet(0); steamStop(); step = 1; await cut('hub'); hud('06:49 AM', 'THE VANITY'); bedFollow(); hubStep();
+  }, held => { if (held) putOn(); }, p => { if (p > 0) putOn(); steamSet(p < 0.1 ? 0 : 0.3 + 0.7 * (p - 0.1) / 0.9); });
 }
 async function openGua() {
   STATE = 'gua'; gua.n = 0; gua.p = 0; gua.busy = false; $('guaB').style.opacity = 0; $('arrow').hidden = false; seqLoad('gua'); if (SEQ.gua) SEQ.gua.i = 0, SEQ.gua.drawn = -1;
@@ -1203,7 +1237,7 @@ $('entryForm').addEventListener('submit', async ev => {
 });
 $('again').addEventListener('click', () => { RUN++; seqStop(); $('dim').classList.remove('on'); game.classList.remove('lightsoff'); quiet(); ctrl(''); STATE = 'title'; bedFollow(); show('title'); });
 window.__np = { get state() { return STATE; }, get gl() { return PUP.on; },
-  go(n) { RUN++; NAME = NAME || 'Test'; audioInit(); ({ tea: openTea, gua: openGua, ear: openEar, mu: openMakeup, look: openLook, stage: openStage })[n](); } };
+  go(n) { RUN++; NAME = NAME || 'Test'; audioInit(); ({ mask: openMask, gua: openGua, ear: openEar, mu: openMakeup, look: openLook, stage: openStage })[n](); } };
 show('title'); $('gvTitle').hidden = !GIVEAWAY;
 $('share').addEventListener('click', async () => {      // the phone's share sheet; a desktop copies the link. A joiner's link carries their own code.
   const url = LIST.shareUrl();

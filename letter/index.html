@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas from MJ &amp; Ryan</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#14211C">
+<meta property="og:title" content="A letter from MJ &amp; Ryan">
+<meta property="og:description" content="For GENIC's early believers.">
+<meta property="og:image" content="https://nopressure.world/letter/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap">
+<style>
+:root{--bone:#F5F2EE;--ink:#1E0B0C;--red:#C8101E;--serif:'Newsreader',Georgia,'Times New Roman',serif;--sans:'Inter Tight',system-ui,-apple-system,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#14211C}
+body{color:var(--bone);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the rooms: one flat of colour each, lit from above */
+.room{position:fixed;inset:0;opacity:0;transition:opacity .9s ease}
+.room.on{opacity:1}
+.cut .room{transition:none}
+.r-green{background:radial-gradient(120% 70% at 50% 26%,#27473A 0,#1B2F27 46%,#121D19 100%)}
+.r-ox{background:radial-gradient(120% 70% at 50% 26%,#8E111B 0,#6E0A10 46%,#4A060B 100%)}
+.r-studio{background:linear-gradient(#D9E0E4,#D5DBE0 40%,#EBEFF2)}
+.r-night{background:#030102}
+.r-paper{background:#F1EBE3}
+.r-box{background:#1A0406}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+.story{position:fixed;inset:0;z-index:2;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;color:var(--bone);transition:color .5s ease}
+.story.dark{color:var(--ink)}
+.bars{position:absolute;z-index:4;top:calc(var(--st) + 12px);left:50%;width:min(100% - 28px,432px);transform:translateX(-50%);display:flex;gap:4px;pointer-events:none}
+.bars i{flex:1;height:2px;border-radius:1px;background:currentColor;opacity:.22;transition:opacity .4s ease}
+.bars i.on{opacity:.9}
+.hint{position:absolute;z-index:4;left:0;right:0;bottom:calc(var(--sb) + 26px);margin:0;text-align:center;font-size:14px;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.hint.show{opacity:.72}
+
+.slide{position:absolute;inset:0;visibility:hidden}
+.slide.on{visibility:visible}
+.in{position:relative;z-index:2;width:100%;max-width:460px;height:100%;margin:0 auto;padding:calc(var(--st) + 58px) 28px calc(var(--sb) + 76px);display:flex;flex-direction:column;justify-content:center}
+.mid{align-items:center;text-align:center}
+.top{justify-content:flex-start;padding-top:calc(var(--st) + clamp(52px,9svh,84px))}
+
+/* words arrive one after another, at reading pace */
+.w{display:inline-block;opacity:0;transform:translateY(.34em)}
+.on .w{opacity:1;transform:none;transition:opacity .7s ease var(--d),transform .9s var(--ease) var(--d)}
+.f{opacity:0}
+.on .f{opacity:1;transition:opacity 1.1s ease var(--d,0s)}
+
+.say{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,10.2vw,46px);line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
+.say+.say{margin-top:.62em}
+.say.m{font-size:clamp(29px,8.2vw,37px);line-height:1.1}
+.sub{margin:20px 0 0;font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.42;max-width:30ch;text-wrap:pretty;opacity:.86}
+.mid .sub{margin-left:auto;margin-right:auto;text-wrap:balance}
+em{font-style:italic}
+
+/* 1 cover, 10 close: the words the snow lands on */
+.mast{position:absolute;top:calc(var(--st) + 44px);left:50%;width:74px;height:auto;margin-left:-37px}
+.merry{margin:0;font-family:var(--serif);font-weight:300;font-size:min(20.4vw,120px,15svh);line-height:.94;letter-spacing:0;color:#BFCEC5}
+.merry span.l{display:block;white-space:nowrap}
+.merry svg{display:inline-block;width:.66em;height:.66em;vertical-align:-.012em;margin-right:.05em;color:#DE1B2A}
+.on .merry svg{animation:turn 1.7s var(--ease) .25s both}
+@keyframes turn{from{transform:rotate(-135deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+
+/* 3 the change */
+.morph{display:block;width:min(68vw,290px);height:auto;overflow:visible}
+.cap{position:relative;width:100%;min-height:150px;margin-top:40px}
+.cap>div{position:absolute;left:0;right:0;top:0;transition:opacity .6s ease}
+.cap .gone{opacity:0}
+.cap .capb{opacity:0}
+.cap .capb.show{opacity:1}
+
+/* pictures sit on the floor of the screen and run into the room */
+.pic{position:absolute;z-index:1;left:50%;bottom:0;width:max(min(100vw,66svh),min(100vw,460px));transform:translateX(-50%);margin:0;pointer-events:none}
+.pic img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(transparent 0,#000 26%);mask-image:linear-gradient(transparent 0,#000 26%)}
+@media (min-width:600px){.pic{width:min(56svh,620px)}.pic .sh{display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+.on .pic img{animation:drift 9s ease-out both;transform-origin:50% 80%}
+@keyframes drift{from{transform:scale(1.045);opacity:0}14%{opacity:1}to{transform:none;opacity:1}}
+.flame{position:absolute;left:61%;top:12%;width:74%;aspect-ratio:1;margin:-37% 0 0 -37%;border-radius:50%;background:radial-gradient(circle,rgba(255,190,110,.42) 0,rgba(255,140,60,.15) 26%,transparent 62%);mix-blend-mode:screen;animation:flick 4.2s infinite}
+@keyframes flick{0%,100%{opacity:.75;transform:none}11%{opacity:.95}19%{opacity:.62;transform:scale(.97)}27%{opacity:.9}43%{opacity:.7;transform:scale(1.03)}58%{opacity:1}66%{opacity:.68}81%{opacity:.92;transform:scale(1.02)}}
+.note{position:absolute;z-index:3;right:14px;bottom:calc(var(--sb) + 10px);margin:0;font-size:13px;opacity:.6}
+
+/* 8 the list */
+.rules{list-style:none;margin:20px 0 0;padding:0;font-family:var(--serif);font-size:clamp(22px,6.3vw,27px);line-height:1.14;letter-spacing:-.012em}
+.rules li{padding:clamp(5px,.95svh,9px) 0}
+.rules .t{position:relative;display:inline-block;transition:color .5s ease}
+.rules .x .t{color:rgba(30,11,12,.5)}
+.rules svg{-webkit-clip-path:inset(-60% 108% -60% -6%);clip-path:inset(-60% 108% -60% -6%);position:absolute;left:-3%;top:50%;width:106%;height:.8em;transform:translateY(-42%);overflow:visible}
+.rules path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;}
+.rules .x svg{-webkit-clip-path:inset(-60% -6% -60% -6%);clip-path:inset(-60% -6% -60% -6%);transition:clip-path .4s cubic-bezier(.5,0,.2,1),-webkit-clip-path .4s cubic-bezier(.5,0,.2,1)}
+.done{margin-top:22px;opacity:0;transition:opacity 1s ease}
+.done.show{opacity:1}
+
+/* 9 the present */
+.box{position:absolute;z-index:1;left:50%;top:57%;width:min(136vw,88svh);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 98%);mask-image:radial-gradient(closest-side,#000 62%,transparent 98%);transition:opacity .9s ease,transform 1.4s var(--ease)}
+.box:focus-visible{outline:none}
+.box:focus-visible+.card+.ring{opacity:1}
+.box canvas{display:block;width:100%;height:100%}
+.ring{position:absolute;z-index:1;left:50%;top:57%;width:200px;height:3px;margin:min(34vw,24svh) 0 0 -100px;background:var(--bone);opacity:0}
+.s-gift .in{pointer-events:none;transition:opacity .5s ease}
+.s-gift.going .in,.s-gift.open .in{opacity:0}
+.s-gift.open .box{opacity:.34;transform:translate(-50%,-50%) scale(1.1);pointer-events:none}
+.card{position:absolute;z-index:3;left:50%;top:50%;width:min(80vw,330px);margin:0;padding:30px 24px 24px;background:var(--bone);color:var(--ink);text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.5);cursor:default;opacity:0;visibility:hidden;transform:translate(-50%,-34%) rotate(-45deg) scale(.5)}
+.on.open .card{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition:opacity .35s ease,transform 1.15s var(--ease)}
+.card>*{opacity:0}
+.open .card>*{opacity:1;transition:opacity .7s ease .55s}
+.card svg{display:block;width:26px;height:26px;margin:0 auto 18px;color:var(--red)}
+.card .who{margin:0;font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.3}
+.pct{display:block;margin:12px 0 2px;font-family:var(--serif);font-weight:300;font-size:76px;line-height:.95;letter-spacing:-.045em}
+.when{margin:0;font-family:var(--serif);font-size:18px}
+.code{margin:22px 0 0;padding:14px 0 12px;border-top:1px solid rgba(30,11,12,.18);font-weight:600;font-size:22px;letter-spacing:.14em;text-indent:.14em;-webkit-user-select:all;user-select:all}
+.copy{width:100%;min-height:48px;border:0;border-radius:0;background:#6E0A10;color:var(--bone);font:600 15px/1 var(--sans);cursor:pointer}
+.copy:focus-visible,.join button:focus-visible,.swap:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* 10 close */
+.sign{width:176px;aspect-ratio:697/194;margin:12px auto 0;background:currentColor;-webkit-mask:url(img/sign.png) center/contain no-repeat;mask:url(img/sign.png) center/contain no-repeat;-webkit-clip-path:inset(-10% 100% -10% 0);clip-path:inset(-10% 100% -10% 0)}
+.on .sign{-webkit-clip-path:inset(-10% -4% -10% 0);clip-path:inset(-10% -4% -10% 0);transition:clip-path 1.9s cubic-bezier(.5,.1,.3,1) var(--d),-webkit-clip-path 1.9s cubic-bezier(.5,.1,.3,1) var(--d)}
+
+/* 11 P.S. */
+.join{display:flex;align-items:center;gap:12px;margin-top:34px;border-bottom:1.5px solid currentColor;cursor:default}
+.join input{flex:1;min-width:0;padding:14px 0;border:0;border-radius:0;background:none;color:inherit;font:400 24px/1.2 var(--serif);outline:none;-webkit-user-select:text;user-select:text}
+.join input::placeholder{color:inherit;opacity:.6}
+.join button{flex:none;min-height:48px;padding:0 0 0 10px;border:0;background:none;color:inherit;font:600 16px/1 var(--sans);cursor:pointer}
+.join button[disabled]{opacity:.5}
+.join.em input{font-size:18px}
+.swap{display:block;margin:0 0 4px;padding:9px 0;text-align:left;border:0;background:none;color:inherit;font:500 14px/1 var(--sans);cursor:pointer}
+.swap[hidden]{display:none}
+.st{min-height:1.4em;margin:10px 0 0;font-size:14px;line-height:1.4}
+.fine{margin:6px 0 0;font-size:13px;line-height:1.5;opacity:.78;cursor:default}
+.fine a{color:inherit}
+.keep{position:absolute;left:28px;right:28px;bottom:calc(var(--sb) + 28px);margin:0;display:flex;align-items:center;gap:10px;font-family:var(--serif);font-style:italic;font-size:17px}
+.keep svg{width:15px;height:15px;flex:none}
+.hp{position:absolute;left:-9999px}
+
+@media (min-width:900px) and (min-height:700px){.in{max-width:600px}.say{font-size:58px}.say.m{font-size:44px}.sub{font-size:23px}.merry{font-size:min(15svh,150px)}.top{padding-top:calc(var(--st) + 60px);align-items:center;text-align:center}.top .sub{margin-left:auto;margin-right:auto}.box{width:74svh;top:62%}.mast{width:92px;margin-left:-46px}.rules{font-size:29px}.pic{width:min(54svh,700px)}.morph{width:340px}}
+@media (max-height:620px){.say{font-size:clamp(28px,8.4vw,36px)}.say.m{font-size:clamp(24px,7vw,30px)}.sub{margin-top:12px;font-size:17px}.cap{margin-top:20px}.rules{margin-top:10px;font-size:20px}.done{margin-top:12px}.mast{top:calc(var(--st) + 30px)}.keep{bottom:14px}.join{margin-top:18px}.card{padding:20px 20px 18px}.card svg{margin-bottom:10px}.pct{font-size:60px;margin-top:6px}.code{margin-top:12px;padding:10px 0 8px}}
+@media (prefers-reduced-motion:reduce){.w,.on .w{transform:none}.on .w,.on .f{transition:opacity .3s ease}.on .pic img,.flame,.on .merry svg{animation:none}.sign,.on .sign{clip-path:none;-webkit-clip-path:none;transition:none}.card,.open .card,.box,.s-gift.open .box{transition:opacity .3s ease}.card{transform:translate(-50%,-50%)}.s-gift.open .box{transform:translate(-50%,-50%)}.rules .x svg{transition:none}}
+</style>
+</head>
+<body>
+<div class="room r-green on" data-r="green"></div><div class="room r-ox" data-r="ox"></div><div class="room r-studio" data-r="studio"></div><div class="room r-night" data-r="night"></div><div class="room r-paper" data-r="paper"></div><div class="room r-box" data-r="box"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main class="story" id="story" aria-label="A Christmas letter from MJ and Ryan. Tap to go on. Tap the left edge to go back.">
+<div class="bars" id="bars" aria-hidden="true"></div>
+
+<section class="slide" data-room="green" data-snow="1" data-hint="Tap to open">
+<div class="in mid">
+<img class="mast f" src="img/genic-white.png" alt="GENIC" width="1000" height="347">
+<h1 class="merry f" style="--d:.2s" data-land><span class="l">Merry</span><span class="l">Christmas</span></h1>
+<p class="sub" data-w=".9"><em>A letter for GENIC's early believers, from MJ&nbsp;&amp;&nbsp;Ryan.</em></p>
+</div>
+</section>
+
+<section class="slide" data-room="green" data-snow=".55" data-hint="Tap to keep reading">
+<div class="in">
+<p class="say" data-w="0">You found GENIC before most people knew our name.</p>
+<p class="say" data-w="1.1">So we wanted you to hear this from us first.</p>
+</div>
+</section>
+
+<section class="slide" data-room="green" data-snow=".55" data-morph>
+<div class="in mid">
+<svg class="morph f" viewBox="0 0 400 200" role="img" aria-label="The GENIC star and wordmark melt into the NO PRESSURE X and wordmark">
+<defs>
+<filter id="mA" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="200" color-interpolation-filters="sRGB"><feGaussianBlur id="fbA" in="SourceAlpha" stdDeviation="0.01" result="b"/><feColorMatrix id="fmA" in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="t"/><feFlood flood-color="#F5F2EE" result="c"/><feComposite in="c" in2="t" operator="in"/></filter>
+<filter id="mB" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="200" color-interpolation-filters="sRGB"><feGaussianBlur id="fbB" in="SourceAlpha" stdDeviation="0.01" result="b"/><feColorMatrix id="fmB" in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="t"/><feFlood flood-color="#F5F2EE" result="c"/><feComposite in="c" in2="t" operator="in"/></filter>
+</defs>
+<g id="gA" fill="#F5F2EE"><g id="star"><path fill-rule="evenodd" transform="translate(158 20) scale(0.09966)" d="M765.18,325.51c-115.93-59.52-188.31-131.9-247.83-247.82-53.18-103.58-138.69-103.58-191.86,0-59.52,115.92-131.89,188.3-247.81,247.82-103.58,53.18-103.57,138.68,0,191.86,115.92,59.51,188.29,131.88,247.8,247.8,53.18,103.58,138.68,103.58,191.87,0,59.52-115.92,131.9-188.28,247.82-247.8,103.58-53.18,103.59-138.68,0-191.86ZM670.55,461.4c-110.89,12.09-197.04,98.25-209.14,209.14-11.5,105.47-68.44,105.47-79.95,0-12.1-110.89-98.26-197.05-209.15-209.15-105.47-11.51-105.47-68.44,0-79.95,110.89-12.09,197.05-98.25,209.14-209.14,11.51-105.48,68.45-105.48,79.95,0,12.1,110.89,98.26,197.05,209.14,209.15,105.48,11.51,105.47,68.45,0,79.95Z"/></g><g id="xm" opacity="0"><path transform="translate(200 62) scale(0.8148) translate(-40 -40)" d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="200" cy="62" r="2.8"/></g></g>
+<g id="gB" fill="#F5F2EE"><g id="gw"><image href="img/genic-white.png" x="132.52" y="134.76" width="134.69" height="46.74"/></g><g id="nw" opacity="0"><path transform="translate(45.10 130.79) scale(0.04827) translate(147.27 927.54)" d="M651.172399520874 -727.5390625V0.0H533.3970785140991L191.0175085067749 -495.50318717956543H184.37695503234863V0.0H52.733659744262695V-727.5390625H170.89974880218506L513.083815574646 -231.8406105041504H519.5291042327881V-727.5390625ZM1017.9342732429504 9.765625Q922.621618270874 9.765625 846.8401834964752 -34.667909145355225Q771.0587487220764 -79.10144329071045 727.2597954273224 -162.6463532447815Q683.4608421325684 -246.19126319885254 683.4608421325684 -363.28125Q683.4608421325684 -481.0548424720764 727.2597954273224 -564.8438930511475Q771.0587487220764 -648.6329436302185 846.8401834964752 -692.9688155651093Q922.621618270874 -737.3046875 1017.9342732429504 -737.3046875Q1113.539885044098 -737.3046875 1188.9307007789612 -692.9688155651093Q1264.3215165138245 -648.6329436302185 1308.0716536045074 -564.8438930511475Q1351.8217906951904 -481.0548424720764 1351.8217906951904 -363.28125Q1351.8217906951904 -245.99593877792358 1308.0716536045074 -162.45102882385254Q1264.3215165138245 -78.9061188697815 1188.9307007789612 -34.57024693489075Q1113.539885044098 9.765625 1017.9342732429504 9.765625ZM1017.9342732429504 -108.20531845092773Q1077.211211681366 -108.20531845092773 1122.6697072982788 -137.55077123641968Q1168.1282029151917 -166.89622402191162 1193.8602731227875 -223.82932901382446Q1219.5923433303833 -280.7624340057373 1219.5923433303833 -363.28125Q1219.5923433303833 -446.2883472442627 1193.8602731227875 -503.46559286117554Q1168.1282029151917 -560.6428384780884 1122.6697072982788 -589.9882912635803Q1077.211211681366 -619.3337440490723 1017.9342732429504 -619.3337440490723Q958.8526592254639 -619.3337440490723 913.2476851940155 -589.9882912635803Q867.6427111625671 -560.6428384780884 841.6665003299713 -503.46559286117554Q815.6902894973755 -446.2883472442627 815.6902894973755 -363.28125Q815.6902894973755 -280.7624340057373 841.6665003299713 -223.82932901382446Q867.6427111625671 -166.89622402191162 913.2476851940155 -137.55077123641968Q958.8526592254639 -108.20531845092773 1017.9342732429504 -108.20531845092773ZM1660.0617847442627 0.0V-727.5390625H1933.1103048324585Q2016.801603794098 -727.5390625 2073.7841806411743 -696.2890326976776Q2130.7667574882507 -665.0390028953552 2160.1614735126495 -610.4490160942078Q2189.5561895370483 -555.8590292930603 2189.5561895370483 -486.1321449279785Q2189.5561895370483 -416.5028929710388 2160.0149652957916 -362.1082603931427Q2130.473741054535 -307.7136278152466 2072.807528734207 -276.7077684402466Q2015.1413164138794 -245.70190906524658 1930.9616765975952 -245.70190906524658H1750.4926404953003V-353.90686988830566H1913.1873331069946Q1962.4055109024048 -353.90686988830566 1993.7529048919678 -370.89887261390686Q2025.1002988815308 -387.89087533950806 2040.041633605957 -417.8222119808197Q2054.9829683303833 -447.75354862213135 2054.9829683303833 -486.1321449279785Q2054.9829683303833 -525.1943469047546 2040.041633605957 -554.7350645065308Q2025.1002988815308 -584.2757821083069 1993.6064264774323 -600.8283197879791Q1962.1125540733337 -617.3808574676514 1912.6014194488525 -617.3808574676514H1791.7050800323486V0.0ZM2210.9367847442627 0.0V-727.5390625H2483.9853048324585Q2567.676603794098 -727.5390625 2624.6591806411743 -698.291003704071Q2681.6417574882507 -669.0429449081421 2711.0364735126495 -616.5525913238525Q2740.4311895370483 -564.062237739563 2740.4311895370483 -494.53067779541016Q2740.4311895370483 -424.90142583847046 2710.8899652957916 -373.5341429710388Q2681.348741054535 -322.1668601036072 2623.682528734207 -294.3836748600006Q2566.0163164138794 -266.60048961639404 2481.836676597595 -266.60048961639404H2287.891626358032V-375.3913640975952H2464.0623331069946Q2513.280510902405 -375.3913640975952 2544.627904891968 -389.160692691803Q2575.9752988815308 -402.93002128601074 2590.916633605957 -429.4433891773224Q2605.8579683303833 -455.95675706863403 2605.8579683303833 -494.53067779541016Q2605.8579683303833 -533.3975553512573 2590.7701551914215 -560.8386397361755Q2575.6823420524597 -588.2797241210938 2544.3349480628967 -602.8302907943726Q2512.9875540733337 -617.3808574676514 2463.4764194488525 -617.3808574676514H2342.5800800323486V0.0ZM2619.725227355957 0.0 2443.162679672241 -329.88297939300537H2586.915373802185L2767.1889066696167 0.0ZM2769.4055347442627 0.0V-727.5390625H3242.845108985901V-616.9902086257935H2901.0488300323486V-421.8759536743164H3217.8450136184692V-312.8896951675415H2901.0488300323486V-110.54885387420654H3244.9933795928955V0.0ZM3540.9696321487427 11.13271713256836Q3456.203601837158 11.13271713256836 3393.703274011612 -15.185713768005371Q3331.2029461860657 -41.5041446685791 3296.095363378525 -92.04158186912537Q3260.987780570984 -142.57901906967163 3258.1558446884155 -214.8454189300537H3387.6503925323486Q3390.775344848633 -176.954984664917 3411.2341027259827 -151.66211128234863Q3431.6928606033325 -126.36923789978027 3465.09104180336 -113.77161741256714Q3498.4892230033875 -101.173996925354 3539.797685623169 -101.173996925354Q3582.6683263778687 -101.173996925354 3615.431539297104 -114.25971984863281Q3648.194752216339 -127.34544277191162 3666.6514794826508 -150.78255534172058Q3685.1082067489624 -174.21966791152954 3685.1082067489624 -205.46913146972656Q3685.1082067489624 -233.78896713256836 3668.604544878006 -252.24575400352478Q3652.1008830070496 -270.7025408744812 3622.7554004192352 -283.30010175704956Q3593.409917831421 -295.8976626396179 3554.054401397705 -305.66322803497314L3471.4375953674316 -327.14736461639404Q3381.6912393569946 -349.9988317489624 3329.786799430847 -397.21572399139404Q3277.8823595046997 -444.4326162338257 3277.8823595046997 -522.8508710861206Q3277.8823595046997 -587.2065424919128 3312.696925878525 -635.4000568389893Q3347.51149225235 -683.5935711860657 3407.814465045929 -710.4491293430328Q3468.117437839508 -737.3046875 3544.2897300720215 -737.3046875Q3621.829233646393 -737.3046875 3680.3255598545074 -710.4002833366394Q3738.821886062622 -683.4958791732788 3772.1227328777313 -636.1811757087708Q3805.4235796928406 -588.8664722442627 3806.7907314300537 -527.5379419326782H3679.4444541931152Q3674.659393310547 -574.0218758583069 3638.087652206421 -599.8028814792633Q3601.515911102295 -625.5838871002197 3542.531989097595 -625.5838871002197Q3501.7121057510376 -625.5838871002197 3472.220323562622 -613.3770644664764Q3442.7285413742065 -601.1702418327332 3427.0061473846436 -579.6862244606018Q3411.2837533950806 -558.2022070884705 3411.2837533950806 -530.6636095046997Q3411.2837533950806 -500.68366527557373 3429.6427886486053 -481.29916191101074Q3448.00182390213 -461.91465854644775 3476.468346595764 -450.1959979534149Q3504.934869289398 -438.4773373603821 3534.7202043533325 -430.86016178131104L3602.493308067322 -413.4775400161743Q3643.509707927704 -403.71179580688477 3681.742332458496 -387.4030113220215Q3719.9749569892883 -371.0942268371582 3750.492415904999 -346.3870584964752Q3781.0098748207092 -321.67989015579224 3798.7831156253815 -286.67011857032776Q3816.5563564300537 -251.66034698486328 3816.5563564300537 -204.29730415344238Q3816.5563564300537 -140.4297947883606 3783.9390556812286 -91.84575080871582Q3751.3217549324036 -43.261706829071045 3689.7981386184692 -16.064494848251343Q3628.274522304535 11.13271713256836 3540.9696321487427 11.13271713256836ZM4097.500882148743 11.13271713256836Q4012.734851837158 11.13271713256836 3950.234524011612 -15.185713768005371Q3887.7341961860657 -41.5041446685791 3852.626613378525 -92.04158186912537Q3817.519030570984 -142.57901906967163 3814.6870946884155 -214.8454189300537H3944.1816425323486Q3947.306594848633 -176.954984664917 3967.7653527259827 -151.66211128234863Q3988.2241106033325 -126.36923789978027 4021.62229180336 -113.77161741256714Q4055.0204730033875 -101.173996925354 4096.328935623169 -101.173996925354Q4139.199576377869 -101.173996925354 4171.962789297104 -114.25971984863281Q4204.726002216339 -127.34544277191162 4223.182729482651 -150.78255534172058Q4241.639456748962 -174.21966791152954 4241.639456748962 -205.46913146972656Q4241.639456748962 -233.78896713256836 4225.135794878006 -252.24575400352478Q4208.63213300705 -270.7025408744812 4179.286650419235 -283.30010175704956Q4149.941167831421 -295.8976626396179 4110.585651397705 -305.66322803497314L4027.9688453674316 -327.14736461639404Q3938.2224893569946 -349.9988317489624 3886.318049430847 -397.21572399139404Q3834.4136095046997 -444.4326162338257 3834.4136095046997 -522.8508710861206Q3834.4136095046997 -587.2065424919128 3869.228175878525 -635.4000568389893Q3904.04274225235 -683.5935711860657 3964.345715045929 -710.4491293430328Q4024.648687839508 -737.3046875 4100.8209800720215 -737.3046875Q4178.360483646393 -737.3046875 4236.856809854507 -710.4002833366394Q4295.353136062622 -683.4958791732788 4328.653982877731 -636.1811757087708Q4361.954829692841 -588.8664722442627 4363.321981430054 -527.5379419326782H4235.975704193115Q4231.190643310547 -574.0218758583069 4194.618902206421 -599.8028814792633Q4158.047161102295 -625.5838871002197 4099.063239097595 -625.5838871002197Q4058.2433557510376 -625.5838871002197 4028.751573562622 -613.3770644664764Q3999.2597913742065 -601.1702418327332 3983.5373973846436 -579.6862244606018Q3967.8150033950806 -558.2022070884705 3967.8150033950806 -530.6636095046997Q3967.8150033950806 -500.68366527557373 3986.1740386486053 -481.29916191101074Q4004.53307390213 -461.91465854644775 4032.999596595764 -450.1959979534149Q4061.466119289398 -438.4773373603821 4091.2514543533325 -430.86016178131104L4159.024558067322 -413.4775400161743Q4200.040957927704 -403.71179580688477 4238.273582458496 -387.4030113220215Q4276.506206989288 -371.0942268371582 4307.023665904999 -346.3870584964752Q4337.541124820709 -321.67989015579224 4355.3143656253815 -286.67011857032776Q4373.087606430054 -251.66034698486328 4373.087606430054 -204.29730415344238Q4373.087606430054 -140.4297947883606 4340.470305681229 -91.84575080871582Q4307.853004932404 -43.261706829071045 4246.329388618469 -16.064494848251343Q4184.805772304535 11.13271713256836 4097.500882148743 11.13271713256836ZM4856.162202835083 -727.5390625H4987.805498123169V-252.34413146972656Q4987.805498123169 -174.31658506393433 4951.037806749344 -114.99035358428955Q4914.270115375519 -55.664122104644775 4847.8636865615845 -22.265702486038208Q4781.45725774765 11.13271713256836 4692.687523841858 11.13271713256836Q4603.917789936066 11.13271713256836 4537.46254491806 -22.265702486038208Q4471.007299900055 -55.664122104644775 4434.190792322159 -114.99035358428955Q4397.374284744263 -174.31658506393433 4397.374284744263 -252.34413146972656V-727.5390625H4529.017580032349V-263.08655738830566Q4529.017580032349 -217.4815535545349 4549.134564876556 -182.130366563797Q4569.251549720764 -146.77917957305908 4606.067520856857 -126.61337852478027Q4642.88349199295 -106.44757747650146 4692.687523841858 -106.44757747650146Q4742.686880111694 -106.44757747650146 4779.307556629181 -126.61337852478027Q4815.9282331466675 -146.77917957305908 4836.045217990875 -182.130366563797Q4856.162202835083 -217.4815535545349 4856.162202835083 -263.08655738830566ZM5038.280534744263 0.0V-727.5390625H5311.3290548324585Q5395.020353794098 -727.5390625 5452.002930641174 -698.291003704071Q5508.985507488251 -669.0429449081421 5538.3802235126495 -616.5525913238525Q5567.774939537048 -564.062237739563 5567.774939537048 -494.53067779541016Q5567.774939537048 -424.90142583847046 5538.233715295792 -373.5341429710388Q5508.692491054535 -322.1668601036072 5451.026278734207 -294.3836748600006Q5393.360066413879 -266.60048961639404 5309.180426597595 -266.60048961639404H5115.235376358032V-375.3913640975952H5291.406083106995Q5340.624260902405 -375.3913640975952 5371.971654891968 -389.160692691803Q5403.319048881531 -402.93002128601074 5418.260383605957 -429.4433891773224Q5433.201718330383 -455.95675706863403 5433.201718330383 -494.53067779541016Q5433.201718330383 -533.3975553512573 5418.1139051914215 -560.8386397361755Q5403.02609205246 -588.2797241210938 5371.678698062897 -602.8302907943726Q5340.331304073334 -617.3808574676514 5290.8201694488525 -617.3808574676514H5169.923830032349V0.0ZM5447.068977355957 0.0 5270.506429672241 -329.88297939300537H5414.259123802185L5594.532656669617 0.0ZM5596.749284744263 0.0V-727.5390625H6070.188858985901V-616.9902086257935H5728.392580032349V-421.8759536743164H6045.188763618469V-312.8896951675415H5728.392580032349V-110.54885387420654H6072.3371295928955V0.0Z"/></g></g>
+</svg>
+<div class="cap"><div id="capA"><p class="say m" data-w=".3">We've been making something new.</p></div><div class="capb" id="capB"><p class="say m">Meet our new brand.</p><p class="sub">From the same two people behind GENIC.</p></div></div>
+</div>
+</section>
+
+<section class="slide" data-room="ox" data-snow=".4">
+<div class="in">
+<p class="say" data-w="0">We named it after the two words we hated most.</p>
+<p class="sub" data-w="1.1">People always say “no pressure” right before they put a lot of pressure on you.</p>
+</div>
+</section>
+
+<section class="slide" data-room="studio" data-dark data-snow="0">
+<div class="in top"><p class="say m" data-w=".5">We're two introverts who say yes to everything, and stress about it later.</p></div>
+<figure class="pic"><span class="sh"><img src="img/founders.webp" alt="MJ and Ryan sitting back to back on two chairs in a grey studio" width="1440" height="1800"></span></figure>
+</section>
+
+<section class="slide" data-room="ox" data-snow=".4">
+<div class="in">
+<p class="say" data-w="0">So we made a brand that tells you the opposite.</p>
+<p class="say" data-w="1.1"><em>You're allowed to say no.</em></p>
+</div>
+</section>
+
+<section class="slide" data-room="night" data-snow="0">
+<div class="in top"><p class="say m" data-w=".5">Ear acupressure patches, a steam eye mask and a ring gua sha.</p><p class="sub" data-w="1.4">Made in the spirit of K-pop backstage.</p></div>
+<figure class="pic"><span class="sh"><img src="img/set-1.webp" alt="A blue steam eye mask box, a red ear patch box and a white ring gua sha on a silver tray with cherries and a lit candle" width="1200" height="1500"></span><i class="flame"></i></figure>
+<p class="note">Concept image</p>
+</section>
+
+<section class="slide" data-room="paper" data-dark data-snow="0" data-rules>
+<div class="in">
+<p class="say m" data-w="0">Minus the rules.</p>
+<p class="sub" data-w=".35" style="margin-top:10px">Every K-pop trainee knows some version of this list.</p>
+<ol class="rules f" id="rules" style="--d:.7s"></ol>
+<p class="say m done" id="done">We checked it twice. Then we crossed it out.</p>
+</div>
+</section>
+
+<section class="slide s-gift" id="gift" data-room="box" data-snow=".4" data-gift data-hint="Tap to unwrap">
+<div class="in top"><p class="say" data-w="0">You believed in us early.</p><p class="say" data-w=".8" style="margin-top:.12em"><em>So this one is yours.</em></p></div>
+<button class="box f" id="box" type="button" aria-label="Unwrap your present" style="--d:.3s"><canvas id="frames" width="960" height="960"></canvas></button>
+<div class="card" id="card" aria-hidden="true">
+<svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>
+<p class="who">For GENIC's early believers</p>
+<strong class="pct">10% off</strong>
+<p class="when">when the doors open</p>
+<p class="code" id="code">BETWEENUS</p>
+<button class="copy" id="copy" type="button">Copy the code</button>
+</div>
+<i class="ring" aria-hidden="true"></i>
+</section>
+
+<section class="slide" data-room="green" data-snow="1" data-hint="There’s a P.S." data-hint-ms="5200">
+<div class="in mid">
+<p class="merry" data-land aria-label="Merry Xmas"><span class="l f" aria-hidden="true">Merry</span><span class="l f" aria-hidden="true"><svg viewBox="2 2 76 76" fill="currentColor"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>mas</span></p>
+<p class="sub" data-w="1.1" style="margin-top:34px;font-size:21px;max-width:24ch">Thank you for believing in us before anyone else did.</p>
+<p class="sub" data-w="2" style="margin-top:22px"><em>With love,</em></p>
+<div class="sign" style="--d:2.4s" role="img" aria-label="MJ and Ryan"></div>
+</div>
+</section>
+
+<section class="slide" data-room="ox" data-snow=".4" id="ps">
+<div class="in">
+<p class="say m" data-w="0"><em>P.S.</em> The doors open soon. <span id="ask">Want a text the minute they do?</span></p>
+<form class="join f" id="join" style="--d:.7s" novalidate>
+<label class="sr" for="field" id="lab">Mobile number</label>
+<input id="field" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number" maxlength="254">
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit" id="go">Text me</button>
+</form>
+<p class="st" id="st" role="status" aria-live="polite"></p>
+<button class="swap f" id="swap" type="button" style="--d:.9s">Prefer email? ↗</button>
+<p class="fine f" id="fine" style="--d:1s">Automated marketing texts from NO PRESSURE. Not a condition of purchase. Msg &amp; data rates may apply. STOP to end, HELP for help. <a href="https://nopressure.world/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="https://nopressure.world/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+<p class="keep f" style="--d:1.5s"><svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>Keep this between us.</p>
+</div>
+</section>
+
+<p class="hint" id="hint" aria-hidden="true"></p>
+<p class="sr" id="live" aria-live="polite"></p>
+</main>
+<script src="letter.js"></script>
+</body>
+</html>

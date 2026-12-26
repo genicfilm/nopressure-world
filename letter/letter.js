@@ -6,6 +6,13 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = x => Math.min(1, Math.max(0, x));
 const sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
+const Q = new URLSearchParams(location.search), BOOTH = Q.get('v') === 'booth';
+// people who only know us from the photo booth: same letter, true words
+if (BOOTH) { const T = { b1: 'A letter for our photo booth guests, from MJ\u00a0&\u00a0Ryan.', b2: 'You took photos in our booth.', b3: 'You stepped into our booth.', b4: 'For our photo booth guests', b5: 'Thank you for stopping by our booth.' }; for (const k in T) $(k).textContent = T[k]; }
+// which screens get seen: a random number for this one visit, the screen, the campaign. No address, no name, nothing kept on the phone.
+const VISIT = (() => { const b = new Uint8Array(8); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 8; i++) b[i] = Math.random() * 256; } return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); })(), seen = {};
+const step1 = s => { if (seen[s] || location.hostname !== 'nopressure.world' || /^qa/.test(Q.get('utm_content') || '')) return; seen[s] = 1; try { fetch('https://admin.genic.film/trainee/api/step', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ r: VISIT, s, k: (Q.get('utm_campaign') || 'none').slice(0, 40) }) }).catch(() => {}); } catch (e) {} };
+
 // words arrive one by one: wrap each in a span with its own delay
 document.querySelectorAll('[data-w]').forEach(p => {
   let t = +p.dataset.w;
@@ -138,7 +145,7 @@ function go(i) {
   B.forEach((b, k) => b.classList.toggle('on', k <= i));
   hint.classList.remove('show'); live.textContent = 'Page ' + (i + 1) + ' of ' + S.length;
   story.classList.toggle('dark', 'dark' in s.dataset); room(s.dataset.room); snow.set(+s.dataset.snow);
-  const ld = s.querySelector('[data-land]'); snow.off();
+  const ld = s.querySelector('[data-land]'); snow.off(); step1(s.id === 'ps' ? 'ask' : s.id === 'gift' ? 'gift' : 'p' + (i + 1));
   if (ld && !RM) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (cur === i) later(() => snow.settle(ld), first ? 700 : 1500); });
   if ('morph' in s.dataset) runMorph();
   if ('rules' in s.dataset) runRules();
@@ -213,7 +220,7 @@ function load() {
 function openGift() {
   if (opened || opening) return;
   stop(); hint.classList.remove('show'); opening = true; $('gift').classList.add('going');
-  const end = () => { opening = false; opened = true; shown = -1; draw(N - 1); $('gift').classList.add('open'); $('card').removeAttribute('aria-hidden'); $('card').inert = false; live.textContent = '10% off when the doors open. Your code is BETWEENUS.'; say('Tap outside the card to go on', 2600); };
+  const end = () => { opening = false; opened = true; step1('open'); shown = -1; draw(N - 1); $('gift').classList.add('open'); $('card').removeAttribute('aria-hidden'); $('card').inert = false; live.textContent = '10% off when the doors open. Your code is BETWEENUS.'; say('Tap outside the card to go on', 4200); };
   if (RM) return end();
   const t0 = performance.now(), D = 1950;
   const step = now => { const p = clamp((now - t0) / D); draw(Math.round(p * (N - 1))); if (p < 1) raf = requestAnimationFrame(step); else end(); };
@@ -244,9 +251,9 @@ function myCode() {
 let listCount = null;
 const countReady = location.hostname === 'nopressure.world' ? fetch('/count.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && Number.isFinite(j.count)) listCount = j.count; }).catch(() => {}) : Promise.resolve();
 // np_join_place + np_genic_letter stay on the profile for good: they are how NO PRESSURE counts who came from this letter. np_signup_place is the last form used.
-async function subscribe(attrs, place) {
+async function subscribe(attrs, place, spot = 'form') {
   const home = 'genic-letter'; let pos = INTL ? null : parseInt(store.get('np_position') || '', 10) || (listCount === null ? null : listCount + 1); if (pos) store.set('np_position', String(pos));
-  const props = { np_waitlist: true, np_signup_place: place, np_join_place: home, np_genic_letter: true, np_signup_page: location.hostname, np_signup_view: 'letter', np_form_variant: INTL || PRE ? 'email' : 'phone', np_code: myCode(), np_share_url: 'https://nopressure.world/?ref=' + myCode(), np_geo: INTL ? 'intl' : 'us', np_tz: TZ.slice(0, 60) };
+  const props = { np_letter_spot: spot, np_waitlist: true, np_signup_place: place, np_join_place: home, np_genic_letter: true, np_signup_page: location.hostname, np_signup_view: 'letter', np_form_variant: INTL || PRE ? 'email' : 'phone', np_code: myCode(), np_share_url: 'https://nopressure.world/?ref=' + myCode(), np_geo: INTL ? 'intl' : 'us', np_tz: TZ.slice(0, 60) };
   if (PRE) props.np_letter_prefill = true;
   if (pos) { props.np_position = pos; props.np_rank = pos; }
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(k => { if (qs.get(k)) props['np_' + k] = qs.get(k).slice(0, 100); });
@@ -287,6 +294,23 @@ setMode(INTL || PRE ? 'email' : 'phone', 1);
 if (store.get('np_joined') === '1') settle(false);
 swap.addEventListener('click', () => { setMode(mode === 'email' ? 'phone' : 'email', 1); try { field.focus(); } catch (e) {} });
 let busy = false;
+/* the present's own button: with the reader's address in the link it joins in one tap, without one it opens the form */
+const cj = $('cj'), cf = $('cfine'), psAt = S.indexOf($('ps'));
+const onList = () => { cj.textContent = 'You’re on the list'; cj.disabled = true; cf.textContent = ''; };
+if (INTL) cj.textContent = 'Email me when you ship here';
+if (store.get('np_joined') === '1') onList();
+else if (PRE) { cf.textContent = 'We’ll email ' + PRE + '. ' + (INTL ? 'Nothing until we ship to you. Under 18? Ask a parent first. ' : 'Emails from NO PRESSURE, unsubscribe any time. '); cf.insertAdjacentHTML('beforeend', LK('Privacy')); }
+cj.addEventListener('click', async () => {
+  if (busy) return; if (!PRE) return go(psAt);
+  busy = true; const t = cj.textContent; cj.disabled = true; cj.textContent = 'One second';
+  await Promise.race([countReady, new Promise(r => setTimeout(r, 1500))]);
+  try {
+    await subscribe({ email: PRE }, 'genic-letter', 'card');
+    store.set('np_email', '1'); store.set('np_email_addr', PRE); store.set('np_joined', '1'); step1('join'); onList(); settle(true); live.textContent = 'You’re on the list.';
+    snow.gust(1); const at = cur; setTimeout(() => { if (cur === at) go(psAt); }, 1100);
+  } catch (e) { cj.disabled = false; cj.textContent = t; cf.textContent = 'Couldn’t save that. Try again in a moment.'; }
+  busy = false;
+});
 form.addEventListener('submit', async e => {
   e.preventDefault(); if (busy || form.elements.website.value) return;
   const v = field.value.trim(), em = mode === 'email', ph = em ? null : e164(v), mail = em ? v.toLowerCase() : '';
@@ -298,12 +322,12 @@ form.addEventListener('submit', async e => {
     if (step === 2) { const o = store.get(em ? 'np_phone' : 'np_email_addr'); if (o) attrs[em ? 'phone_number' : 'email'] = o; }
     await subscribe(attrs, step === 2 ? (em ? 'email-step' : 'phone-step') : 'genic-letter');
     if (em) { store.set('np_email', '1'); store.set('np_email_addr', mail); } else store.set('np_phone', ph);
-    store.set('np_joined', '1'); field.blur(); settle(true); snow.gust(1);
+    store.set('np_joined', '1'); step1(step === 2 ? 'second' : 'join'); onList(); field.blur(); settle(true); snow.gust(1);
   } catch (x) { st.textContent = em ? 'Couldn’t save that. Try again in a moment.' : 'Couldn’t save that. Check the number and try again.'; goB.textContent = t; }
   busy = false; goB.disabled = false;
 });
 
 S.forEach(s => { s.setAttribute('aria-hidden', 'true'); s.inert = true; });
-go(0); addEventListener('load', () => setTimeout(load, 600));
+go(Math.min(S.length, Math.max(1, parseInt(Q.get('s'), 10) || 1)) - 1); addEventListener('load', () => setTimeout(load, 600));
 self.__letter = { go, snow, get cur() { return cur; }, get opened() { return opened; } };
 }

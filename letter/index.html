@@ -117,7 +117,12 @@ em{font-style:italic}
 .when{margin:0;font-family:var(--serif);font-size:18px}
 .code{margin:22px 0 0;padding:14px 0 12px;border-top:1px solid rgba(30,11,12,.18);font-weight:600;font-size:22px;letter-spacing:.14em;text-indent:.14em;-webkit-user-select:all;user-select:all}
 .copy{width:100%;min-height:48px;border:0;border-radius:0;background:#6E0A10;color:var(--bone);font:600 15px/1 var(--sans);cursor:pointer}
-.copy:focus-visible,.join button:focus-visible,.swap:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.copy[disabled]{opacity:.7}
+.cfine{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:rgba(30,11,12,.72);overflow-wrap:anywhere}
+.cfine:empty{display:none}
+.cfine a{color:inherit}
+.clink{min-height:44px;margin:2px 0 -14px;padding:0 12px;border:0;background:none;color:var(--ink);font:500 14px/1 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.clink:focus-visible,.copy:focus-visible,.join button:focus-visible,.swap:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
 /* 10 close */
 .sign{width:176px;aspect-ratio:697/194;margin:12px auto 0;background:currentColor;-webkit-mask:url(img/sign.png) center/contain no-repeat;mask:url(img/sign.png) center/contain no-repeat;-webkit-clip-path:inset(-10% 100% -10% 0);clip-path:inset(-10% 100% -10% 0)}
@@ -135,7 +140,7 @@ em{font-style:italic}
 .st{min-height:1.4em;margin:10px 0 0;font-size:14px;line-height:1.4}
 .fine{margin:6px 0 0;font-size:13px;line-height:1.5;opacity:.78;cursor:default}
 .fine a{color:inherit}
-.keep{position:absolute;left:28px;right:28px;bottom:calc(var(--sb) + 28px);margin:0;display:flex;align-items:center;gap:10px;font-family:var(--serif);font-style:italic;font-size:17px}
+.keep{position:absolute;left:28px;right:28px;justify-content:center;bottom:calc(var(--sb) + 28px);margin:0;display:flex;align-items:center;gap:10px;font-family:var(--serif);font-style:italic;font-size:17px}
 .keep svg{width:15px;height:15px;flex:none}
 .hp{position:absolute;left:-9999px}
 
@@ -154,13 +159,13 @@ em{font-style:italic}
 <div class="in mid">
 <img class="mast f" src="img/genic-white.png" alt="GENIC" width="1000" height="347">
 <h1 class="merry f" style="--d:.2s" data-land><span class="l">Merry</span><span class="l">Christmas</span></h1>
-<p class="sub" data-w=".9"><em>A letter for GENIC's early believers, from MJ&nbsp;&amp;&nbsp;Ryan.</em></p>
+<p class="sub" data-w=".9"><em id="b1">A letter for GENIC's early believers, from MJ&nbsp;&amp;&nbsp;Ryan.</em></p>
 </div>
 </section>
 
 <section class="slide" data-room="green" data-snow=".55" data-hint="Tap to keep reading">
 <div class="in">
-<p class="say" data-w="0">You found GENIC before most people knew our name.</p>
+<p class="say" data-w="0" id="b2">You found GENIC before most people knew our name.</p>
 <p class="say" data-w="1.1">So we wanted you to hear this from us first.</p>
 </div>
 </section>
@@ -214,31 +219,24 @@ em{font-style:italic}
 </section>
 
 <section class="slide s-gift" id="gift" data-room="box" data-snow=".4" data-gift data-hint="Tap to unwrap">
-<div class="in top"><p class="say" data-w="0">You believed in us early.</p><p class="say" data-w=".8" style="margin-top:.12em"><em>So this one is yours.</em></p></div>
+<div class="in top"><p class="say" data-w="0" id="b3">You believed in us early.</p><p class="say" data-w=".8" style="margin-top:.12em"><em>So this one is yours.</em></p></div>
 <button class="box f" id="box" type="button" aria-label="Unwrap your present" style="--d:.3s"><canvas id="frames" width="960" height="960"></canvas></button>
 <div class="card" id="card" aria-hidden="true">
 <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>
-<p class="who">For GENIC's early believers</p>
+<p class="who" id="b4">For GENIC's early believers</p>
 <strong class="pct">10% off</strong>
 <p class="when">when the doors open</p>
 <p class="code" id="code">BETWEENUS</p>
-<button class="copy" id="copy" type="button">Copy the code</button>
+<button class="copy" id="cj" type="button">Tell me when doors open</button>
+<p class="cfine" id="cfine"></p>
+<button class="clink" id="copy" type="button">Copy the code</button>
 </div>
 <i class="ring" aria-hidden="true"></i>
 </section>
 
-<section class="slide" data-room="green" data-snow="1" data-hint="There’s a P.S." data-hint-ms="5200">
-<div class="in mid">
-<p class="merry" data-land aria-label="Merry Xmas"><span class="l f" aria-hidden="true">Merry</span><span class="l f" aria-hidden="true"><svg viewBox="2 2 76 76" fill="currentColor"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>mas</span></p>
-<p class="sub" data-w="1.1" style="margin-top:34px;font-size:21px;max-width:24ch">Thank you for believing in us before anyone else did.</p>
-<p class="sub" data-w="2" style="margin-top:22px"><em>With love,</em></p>
-<div class="sign" style="--d:2.4s" role="img" aria-label="MJ and Ryan"></div>
-</div>
-</section>
-
-<section class="slide" data-room="ox" data-snow=".4" id="ps">
+<section class="slide" data-room="ox" data-snow=".4" id="ps" data-hint="Tap to go on" data-hint-ms="6000">
 <div class="in">
-<p class="say m" data-w="0"><em>P.S.</em> The doors open soon. <span id="ask">Want a text the minute they do?</span></p>
+<p class="say m" data-w="0">The doors open soon. <span id="ask">Want a text the minute they do?</span></p>
 <form class="join f" id="join" style="--d:.7s" novalidate>
 <label class="sr" for="field" id="lab">Mobile number</label>
 <input id="field" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number" maxlength="254">
@@ -248,13 +246,22 @@ em{font-style:italic}
 <p class="st" id="st" role="status" aria-live="polite"></p>
 <button class="swap f" id="swap" type="button" style="--d:.9s">Prefer email? ↗</button>
 <p class="fine f" id="fine" style="--d:1s">Automated marketing texts from NO PRESSURE. Not a condition of purchase. Msg &amp; data rates may apply. STOP to end, HELP for help. <a href="https://nopressure.world/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="https://nopressure.world/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
-<p class="keep f" style="--d:1.5s"><svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>Keep this between us.</p>
+</div>
+</section>
+
+<section class="slide" data-room="green" data-snow="1">
+<div class="in mid">
+<p class="merry" data-land aria-label="Merry Xmas"><span class="l f" aria-hidden="true">Merry</span><span class="l f" aria-hidden="true"><svg viewBox="2 2 76 76" fill="currentColor"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>mas</span></p>
+<p class="sub" id="b5" data-w="1.1" style="margin-top:34px;font-size:21px;max-width:24ch">Thank you for believing in us before anyone else did.</p>
+<p class="sub" data-w="2" style="margin-top:22px"><em>With love,</em></p>
+<div class="sign" style="--d:2.4s" role="img" aria-label="MJ and Ryan"></div>
+<p class="keep f" style="--d:3.4s"><svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true"><path d="M41.59 49.37L68.64 76.42L76.42 68.64L49.37 41.59A9.5 9.5 0 0 1 41.59 49.37ZM30.63 41.59L3.58 68.64L11.36 76.42L38.41 49.37A9.5 9.5 0 0 1 30.63 41.59ZM38.41 30.63L11.36 3.58L3.58 11.36L30.63 38.41A9.5 9.5 0 0 1 38.41 30.63ZM49.37 38.41L76.42 11.36L68.64 3.58L41.59 30.63A9.5 9.5 0 0 1 49.37 38.41Z"/><circle cx="40" cy="40" r="4.2"/></svg>Keep this between us.</p>
 </div>
 </section>
 
 <p class="hint" id="hint" aria-hidden="true"></p>
 <p class="sr" id="live" aria-live="polite"></p>
 </main>
-<script src="letter.js"></script>
+<script src="letter.js?v=2"></script>
 </body>
 </html>

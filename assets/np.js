@@ -36,16 +36,15 @@ c.onpointerup=c.onpointercancel=e=>{if(down&&e.timeStamp-down.t>90)v=0;v=Math.ma
 if($('#off')){let iv;const o=$('.out'),back=()=>{o.classList.remove('on');clearInterval(iv);document.body.classList.remove('lock')};
 $('#off').onclick=()=>{let s=1800;$('.out b').textContent='30:00';o.classList.add('on');document.body.classList.add('lock');o.focus();iv=setInterval(()=>{s--;$('.out b').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;if(s<=0)back()},1000)};o.onclick=back;addEventListener('keydown',e=>e.key==='Escape'&&back())}
 
-/* THE NIGHT: one screen, four scenes. It plays by itself while you look at it and never holds the page. Tap a time, or swipe the picture sideways, and it is yours from then on */
-const ns=$('.night');let ni=-1;
-if(ns){const nv=$$('.med video'),nl=$$('.tt li'),N=nl.length,med=$('.med');let live=0;
-const run=()=>{ns.classList.toggle('live',!!live);nv.forEach((v,j)=>{if(calm)return;if(live&&j===ni)v.play().catch(()=>{});else if(!live)v.pause();else setTimeout(()=>j!==ni&&v.pause(),900)})};
-const set=i=>{i=(i+N)%N;if(i===ni)return;ni=i;ns.dataset.i=i;ns.dataset.ink=i===1?'#7f0810':'#F7F2ED';nl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<=i);l.querySelector('.hd').setAttribute('aria-current',j===i)});nv.forEach((v,j)=>v.classList.toggle('on',j===i));if(live)nv[(i+1)%N].preload='auto';run();ink()};
-const mine=i=>{ns.classList.remove('auto');set(i)};
-if(!calm)ns.classList.add('auto');
-nl.forEach((l,i)=>{l.querySelector('.hd').addEventListener('click',()=>mine(i));l.addEventListener('animationend',e=>{if(e.animationName==='fill'&&i===ni)set(i+1)})});
-{let d=null;med.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY}});med.addEventListener('pointerup',e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y;d=null;if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y)*1.4)mine(Math.max(0,Math.min(N-1,ni-Math.sign(x))))});med.addEventListener('pointercancel',()=>d=null)}
-new IntersectionObserver(es=>{live=es.at(-1).isIntersecting;run()},{threshold:.4}).observe(ns);queueMicrotask(()=>set(0))}
+/* THE NIGHT: four scenes on one still screen, and the page's own scroll moves them. Nothing here ever stops or pushes the scroll: a finger gets the browser's own soft stops (style.css, .sn), a wheel or trackpad just moves. The next line fills and the picture drifts with every pixel, so it answers from the first touch */
+const ns=$('.night');let ni=-1,night=()=>{};
+if(ns){const nv=$$('.med video'),nl=$$('.tt li'),sn=$$('.sn'),N=nl.length,med=$('.med');let live=0,fw=-1,top0=0,stp=1;
+const size=()=>{top0=ns.getBoundingClientRect().top+scrollY;stp=Math.max(1,sn[1].offsetTop-sn[0].offsetTop);fw=-1;night()};
+const run=()=>nv.forEach((v,j)=>{if(calm)return;if(live&&j===ni)v.play().catch(()=>{});else if(!live)v.pause();else setTimeout(()=>j!==ni&&v.pause(),700)});
+const set=i=>{if(i===ni)return;ni=i;ns.dataset.i=i;ns.dataset.ink=i===1?'#7f0810':'#F7F2ED';nl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.querySelector('.hd').setAttribute('aria-current',j===i)});nv.forEach((v,j)=>v.classList.toggle('on',j===i));if(live&&nv[i+1])nv[i+1].preload='auto';run()};
+night=()=>{const f=Math.max(0,Math.min(N-1,(scrollY-top0)/stp));if(Math.abs(f-fw)<.002)return;fw=f;nl.forEach((l,j)=>l.style.setProperty('--p',Math.max(0,Math.min(1,f-j+1)).toFixed(3)));if(!calm)med.style.setProperty('--dr',(-(f-Math.round(f))*5).toFixed(2)+'%');set(Math.round(f))};
+nl.forEach((l,i)=>l.querySelector('.hd').addEventListener('click',()=>scrollTo({top:Math.round(top0+i*stp),behavior:calm?'instant':'smooth'})));
+new IntersectionObserver(es=>{live=es.at(-1).isIntersecting;if(live)nv[Math.min(N-1,ni+1)].preload='auto';run()},{rootMargin:'0px 0px -20% 0px'}).observe(ns);new ResizeObserver(size).observe(document.body);addEventListener('load',size);size()}
 
 /* header colour follows the section under it */
 const SB=['#6d0207','#bdbbbb','#20295a','#0b0c0b'],hd=$('.top');
@@ -55,7 +54,8 @@ const ink=()=>{const s=secs.find(x=>{const r=x.getBoundingClientRect();return r.
  let g=getComputedStyle(s||mainEl).backgroundColor;if(s&&s===ns)g=SB[Math.max(0,ni)];if(g==='rgba(0, 0, 0, 0)')g=getComputedStyle(mainEl).backgroundColor;hd.style.setProperty('--hb',g);hd.style.setProperty('--hc',(s&&s.dataset.ink)||mainEl.dataset.inkd);document.body.toggleAttribute('data-h',!!s&&s.classList.contains('hero'))};
 /* the red pen writes when a rule comes into view */
 {const po=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{e.target.style.setProperty('--d',i);e.target.classList.add('x');po.unobserve(e.target)}),{rootMargin:'0px 0px -12% 0px'});$$('.rules li').forEach(l=>po.observe(l))}
-let q=0,ly=scrollY;addEventListener('scroll',()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;const y=scrollY,d=y-ly;if(y<60)hd.classList.remove('away','solid');else if(d>6)hd.classList.add('away');else if(d<-6){hd.classList.remove('away');hd.classList.add('solid')}ly=y;ink()})}},{passive:true});
+let tp;const tip=()=>{const t=scrollY<innerHeight*.12;if(t!==tp){tp=t;document.body.classList.toggle('attop',t)}};tip();
+let q=0,ly=scrollY;addEventListener('scroll',()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;const y=scrollY,d=y-ly;if(y<60)hd.classList.remove('away','solid');else if(d>6)hd.classList.add('away');else if(d<-6){hd.classList.remove('away');hd.classList.add('solid')}ly=y;tip();night();ink()})}},{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(v.tagName==='CANVAS'){if(e.isIntersecting)spinOn();return}if(calm)return;e.isIntersecting?v.play().catch(()=>{}):v.pause()}),{rootMargin:'15% 0px'});
 $$('video,.spin canvas').forEach(v=>v.closest('.med')||io.observe(v));
 const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');ro.unobserve(e.target)}}),{rootMargin:wide.matches?'0px 0px -9% 0px':'0px'});$$('.rv,[data-split],.pic,.fr').forEach(x=>ro.observe(x));

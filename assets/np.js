@@ -36,46 +36,29 @@ c.onpointerup=c.onpointercancel=e=>{if(down&&e.timeStamp-down.t>90)v=0;v=Math.ma
 if($('#off')){let iv;const o=$('.out'),back=()=>{o.classList.remove('on');clearInterval(iv);document.body.classList.remove('lock')};
 $('#off').onclick=()=>{let s=1800;$('.out b').textContent='30:00';o.classList.add('on');document.body.classList.add('lock');o.focus();iv=setInterval(()=>{s--;$('.out b').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;if(s<=0)back()},1000)};o.onclick=back;addEventListener('keydown',e=>e.key==='Escape'&&back())}
 
-/* THE NIGHT: four scenes on one still screen. One swipe, or one turn of the wheel, moves one scene, however hard it was thrown. A tap on a time goes straight there. */
-const ns=$('.night');let ni=-1,night=()=>{};
-if(ns){const nv=$$('.med video'),nl=$$('.tt li'),N=nl.length,med=$('.med'),st=$('.stage'),ios=CSS.supports('-webkit-touch-callout','none');
-const step=()=>(ns.offsetHeight-st.offsetHeight)/(N-1),top0=()=>ns.getBoundingClientRect().top+scrollY,pinned=()=>{const r=ns.getBoundingClientRect();return r.top<=2&&r.bottom>=st.offsetHeight-2};
-const set=i=>{if(i===ni)return;ni=i;ns.dataset.i=i;ns.dataset.ink=i===1?'#7f0810':'#F7F2ED';nl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<=i);l.querySelector('.hd').setAttribute('aria-current',j===i)});
- nv.forEach((v,j)=>{v.classList.toggle('on',j===i);if(calm)return;if(j===i)v.play().catch(()=>{});else setTimeout(()=>j!==ni&&v.pause(),1200)})};
-let hold=0,was=scrollY,touch=0,free=0,gy=null,gt=0,thrown=-1e9;
-const go=i=>{gy=null;i=Math.max(0,Math.min(N-1,i));hold=performance.now()+(calm?0:620);set(i);scrollTo({top:Math.round(top0()+i*step()),behavior:'instant'});was=scrollY;ink()};
-/* a throw from above or below lands on the first scene it meets instead of flying past */
-const stop=()=>{const s=root.style;s.overflow='hidden';root.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>{s.overflow=''}))};
-/* a slow phone can keep gliding after the stop: hold the spot until the throw has died */
-const land=i=>{stop();go(i);quiet=1;if(performance.now()-thrown<2500){gy=Math.round(top0()+i*step());gt=performance.now()+700}};
-night=()=>{const y=scrollY,a=top0(),z=a+step()*(N-1),f=Math.max(0,Math.min(N-1,(y-a)/step()));
- if(!calm&&!ios&&!touch){const now=performance.now();if(gy!==null){if(Math.abs(y-gy)>2&&now-thrown<4500){stop();scrollTo({top:gy,behavior:'instant'});gt=now+500;was=gy;return}if(now<gt){was=gy;return}gy=null}
-  if(now>free){const far=now-thrown<2500,A=Math.round(a)-1,Z=Math.round(z)+1,/* one line, no gap: a frame that stops right on the edge still counts as crossing it */down=was<A&&y>=A&&(far||y<z+innerHeight),up=was>Z&&y<=Z&&(far||y>a-innerHeight);if(down||up){land(down?0:N-1);return}}}
- was=y;const r=ns.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight*1.4){if(ni>=0){nv.forEach(v=>v.pause());ni=-1}return}set(Math.round(f));};
-/* fingers. Inside, a swipe is ours: one swipe, one scene, and the picture leans with the finger. Arriving with a throw is caught by stop() above; an iPhone's momentum can't be stopped by script, so there the browser's own snap points do it (style.css, .sn) */
-{let t=null;addEventListener('touchstart',()=>{gy=null;thrown=performance.now()},{passive:true});addEventListener('touchend',()=>{thrown=performance.now()},{passive:true});addEventListener('click',()=>{thrown=-1e9;gy=null},true);
- st.addEventListener('touchstart',e=>{touch=1;t=e.touches.length===1?{y:e.touches[0].clientY,x:e.touches[0].clientX,i:Math.max(0,ni),t:e.timeStamp,m:''}:null},{passive:true});
- st.addEventListener('touchmove',e=>{if(!t||calm)return;const d=t.y-e.touches[0].clientY,dx=Math.abs(t.x-e.touches[0].clientX);if(!t.m){if(!d&&!dx)return;t.m=!e.cancelable||!pinned()||(d>0&&t.i===N-1)||(d<0&&t.i===0)?'page':'scene'}
-  if(t.m==='scene'){if(e.cancelable)e.preventDefault();t.d=d;med.style.setProperty('--pull',(-d*70/(Math.abs(d)+260)).toFixed(1)+'px');med.classList.add('pull')}},{passive:false});
- const end=e=>{touch=0;if(!t)return;med.classList.remove('pull');med.style.setProperty('--pull','0px');if(t.m==='scene'){const d=t.d||0,fast=Math.abs(d)/Math.max(1,e.timeStamp-t.t)>.25;go(t.i+(Math.abs(d)>46||(fast&&Math.abs(d)>14)?Math.sign(d):0))}t=null};st.addEventListener('touchend',end);st.addEventListener('touchcancel',end)}
-/* wheel and trackpad: the tail of one push never counts as the next */
-let quiet=0,lastW=0,lastD=0;addEventListener('wheel',e=>{if(calm||e.ctrlKey||document.body.classList.contains('lock'))return;const now=performance.now(),d=e.deltaY,gap=e.timeStamp-lastW,rise=Math.abs(d)>Math.abs(lastD)*1.4+14;lastW=e.timeStamp;lastD=d;if(gap>170){quiet=0;gy=null}
- if(!pinned()){return}const dir=Math.sign(d);if(!dir)return;
- if(quiet){e.preventDefault();if(now>hold&&rise&&gap<170)quiet=0;else return}
- if(now<hold){e.preventDefault();return}
- if((dir>0&&ni>=N-1)||(dir<0&&ni<=0)){free=now+900;return}
- e.preventDefault();quiet=1;go(ni+dir)},{passive:false});
-addEventListener('keydown',e=>{if(calm||!pinned()||document.body.classList.contains('lock')||e.target.closest('input,button,a,summary'))return;const d={ArrowDown:1,PageDown:1,' ':e.shiftKey?-1:1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||(d>0&&ni>=N-1)||(d<0&&ni<=0))return;e.preventDefault();go(ni+d)});
-$$('.tt .hd').forEach((b,i)=>b.addEventListener('click',()=>go(i)))}
+/* THE NIGHT: one screen, four scenes. It plays by itself while you look at it and never holds the page. Tap a time, or swipe the picture sideways, and it is yours from then on */
+const ns=$('.night');let ni=-1;
+if(ns){const nv=$$('.med video'),nl=$$('.tt li'),N=nl.length,med=$('.med');let live=0;
+const run=()=>{ns.classList.toggle('live',!!live);nv.forEach((v,j)=>{if(calm)return;if(live&&j===ni)v.play().catch(()=>{});else if(!live)v.pause();else setTimeout(()=>j!==ni&&v.pause(),900)})};
+const set=i=>{i=(i+N)%N;if(i===ni)return;ni=i;ns.dataset.i=i;ns.dataset.ink=i===1?'#7f0810':'#F7F2ED';nl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<=i);l.querySelector('.hd').setAttribute('aria-current',j===i)});nv.forEach((v,j)=>v.classList.toggle('on',j===i));if(live)nv[(i+1)%N].preload='auto';run();ink()};
+const mine=i=>{ns.classList.remove('auto');set(i)};
+if(!calm)ns.classList.add('auto');
+nl.forEach((l,i)=>{l.querySelector('.hd').addEventListener('click',()=>mine(i));l.addEventListener('animationend',e=>{if(e.animationName==='fill'&&i===ni)set(i+1)})});
+{let d=null;med.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY}});med.addEventListener('pointerup',e=>{if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y;d=null;if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y)*1.4)mine(Math.max(0,Math.min(N-1,ni-Math.sign(x))))});med.addEventListener('pointercancel',()=>d=null)}
+new IntersectionObserver(es=>{live=es.at(-1).isIntersecting;run()},{threshold:.4}).observe(ns);queueMicrotask(()=>set(0))}
 
 /* header colour follows the section under it */
 const SB=['#6d0207','#bdbbbb','#20295a','#0b0c0b'],hd=$('.top');
-const ink=()=>{const s=$$('[data-ink]').find(x=>{if(!x.offsetHeight)return;const r=x.getBoundingClientRect();return r.top<=40&&r.bottom>40&&!x.querySelector('[data-ink]')}),bs=s||$('main');let g=getComputedStyle(bs).backgroundColor,i=s&&s.dataset.ink;if(s===ns&&ns)g=SB[Math.max(0,ni)];if(g==='rgba(0, 0, 0, 0)')g=getComputedStyle($('main')).backgroundColor;root.style.setProperty('--hb',g);root.style.setProperty('--hc',i||$('main').dataset.inkd);document.body.toggleAttribute('data-h',!!s&&s.classList.contains('hero'));
- $$('.rules li:not(.x)').filter(b=>b.getBoundingClientRect().top<innerHeight*.86).forEach((b,i)=>{b.style.setProperty('--d',i);b.classList.add('x')})};
-let q=0,ly=scrollY;addEventListener('scroll',()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;const y=scrollY,d=y-ly;if(y<60)hd.classList.remove('away','solid');else if(d>6)hd.classList.add('away');else if(d<-6){hd.classList.remove('away');hd.classList.add('solid')}ly=y;night();ink()})}},{passive:true});
+/* read the page first, write only when something changed, and only on the header itself: the rest of the page is left alone while it moves */
+const secs=$$('[data-ink]').filter(x=>!x.querySelector('[data-ink]')),mainEl=$('main');let inkWas='';
+const ink=()=>{const s=secs.find(x=>{const r=x.getBoundingClientRect();return r.height&&r.top<=40&&r.bottom>40}),key=(s?secs.indexOf(s):-1)+'/'+(s&&s===ns?ni:'');if(key===inkWas)return;inkWas=key;
+ let g=getComputedStyle(s||mainEl).backgroundColor;if(s&&s===ns)g=SB[Math.max(0,ni)];if(g==='rgba(0, 0, 0, 0)')g=getComputedStyle(mainEl).backgroundColor;hd.style.setProperty('--hb',g);hd.style.setProperty('--hc',(s&&s.dataset.ink)||mainEl.dataset.inkd);document.body.toggleAttribute('data-h',!!s&&s.classList.contains('hero'))};
+/* the red pen writes when a rule comes into view */
+{const po=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{e.target.style.setProperty('--d',i);e.target.classList.add('x');po.unobserve(e.target)}),{rootMargin:'0px 0px -12% 0px'});$$('.rules li').forEach(l=>po.observe(l))}
+let q=0,ly=scrollY;addEventListener('scroll',()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;const y=scrollY,d=y-ly;if(y<60)hd.classList.remove('away','solid');else if(d>6)hd.classList.add('away');else if(d<-6){hd.classList.remove('away');hd.classList.add('solid')}ly=y;ink()})}},{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(v.tagName==='CANVAS'){if(e.isIntersecting)spinOn();return}if(calm)return;e.isIntersecting?v.play().catch(()=>{}):v.pause()}),{rootMargin:'15% 0px'});
 $$('video,.spin canvas').forEach(v=>v.closest('.med')||io.observe(v));
-const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');ro.unobserve(e.target)}}),{rootMargin:'0px 0px -9% 0px'});$$('.rv,[data-split],.pic,.fr').forEach(x=>ro.observe(x));
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');ro.unobserve(e.target)}}),{rootMargin:wide.matches?'0px 0px -9% 0px':'0px'});$$('.rv,[data-split],.pic,.fr').forEach(x=>ro.observe(x));
 /* one question open at a time is native (details name=). The tapped one stays under the finger while the one above it closes */
 $$('details>summary').forEach(s=>s.addEventListener('click',()=>{const y=s.getBoundingClientRect().top,t0=performance.now();let on=1;const off=()=>on=0;['wheel','touchmove'].forEach(v=>addEventListener(v,off,{once:true,passive:true}));const keep=()=>{if(!on)return;const d=s.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'});if(performance.now()-t0<650)requestAnimationFrame(keep)};requestAnimationFrame(keep)}));
 
@@ -83,7 +66,7 @@ $$('details>summary').forEach(s=>s.addEventListener('click',()=>{const y=s.getBo
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-to]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||calm)return;const im=a.querySelector('img');try{sessionStorage.npvt=''}catch(x){}if(!im)return;const r=im.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)return;im.style.viewTransitionName='hero';try{sessionStorage.npvt=a.dataset.to}catch(x){}});
 addEventListener('pageshow',e=>{if(e.persisted){$$('img').forEach(i=>i.style.viewTransitionName='');menu(false)}});
 const warm=new Set;const pre=e=>{const a=e.target.closest&&e.target.closest('a[data-to],nav a[href],.menu a');if(!a||a.origin!==location.origin||warm.has(a.href)||a.pathname===location.pathname)return;warm.add(a.href);const l=document.createElement('link');l.rel='prefetch';l.href=a.href;document.head.append(l)};['pointerover','touchstart'].forEach(v=>document.addEventListener(v,pre,{passive:true}));
-night();ink();try{sessionStorage.npseen='1'}catch(e){}
+ink();try{sessionStorage.npseen='1'}catch(e){}
 requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('ready')));
 /* THE LIST. Same plumbing as the live page it replaces: same Klaviyo call, labels, referral, position, country facts and pixel events.
    New here: the slip (a paper strip with a real field that grows into the sheet), and visit tags that survive going from page to page. */

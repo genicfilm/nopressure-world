@@ -116,19 +116,19 @@ const PHONE_ERR='Enter a US mobile number, like 310 555 0123.',EMAIL_ERR='That e
 
 /* ---- the slip: closed it is one line of paper with a real field; open it is the sheet around that same field ---- */
 const slip=$('#slip'),field=slip.querySelector('input[name=who]'),vv=window.visualViewport;
-let how='tab',item='',back=null,openT=0,y0=0;
+let how='tab',item='',spot='bar',back=null,openT=0,y0=0;const HERE=['ear','mask','ring','set'].includes(VIEW)?VIEW:'';
 const isIn=()=>store.get('np_joined')==='1';
 let cutT=0;const cut=()=>{const on=slip.classList.contains('on')&&!wide.matches&&innerHeight-vv.height>120,z=slip.querySelector('.card').getBoundingClientRect().bottom;
  /* an iPhone shows the page, not the slip, through the bar over its keyboard: while typing, the page ends where the slip ends */
  document.documentElement.classList.toggle('typing',on);$$('main,.foot').forEach(m=>{const r=m.getBoundingClientRect();m.style.clipPath=on?`inset(0 0 ${Math.max(0,Math.min(r.height,r.bottom-z+1)).toFixed(0)}px 0)`:''})};
 const kb=()=>{if(!vv)return;slip.style.setProperty('--kb',(slip.classList.contains('on')&&!wide.matches?Math.max(0,innerHeight-vv.height-vv.offsetTop):0)+'px');cut();clearTimeout(cutT);cutT=setTimeout(cut,420)};
 if(vv){vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb)}
-const openSlip=(h,it)=>{if(slip.classList.contains('on'))return;how=h;item=it||'';y0=scrollY;back=document.activeElement===field?null:document.activeElement;openT=Date.now();$('#menu').classList.contains('on')&&menu(false);
- slip.classList.add('on');slip.setAttribute('role','dialog');slip.setAttribute('aria-modal','true');document.body.classList.add('lock');px('trackCustom','NPPopupOpen',{how:h==='tab'?'tab':'tap',item:item||'none'});
+const openSlip=(h,it,at)=>{if(slip.classList.contains('on'))return;how=h;item=it||'';spot=at||'bar';y0=scrollY;back=document.activeElement===field?null:document.activeElement;openT=Date.now();$('#menu').classList.contains('on')&&menu(false);
+ slip.classList.add('on');field.tabIndex=0;slip.setAttribute('role','dialog');slip.setAttribute('aria-modal','true');document.body.classList.add('lock');px('trackCustom','NPPopupOpen',{how:h==='tab'?'tab':'tap',item:item||'none',at:spot});
  if(isIn()){paintDone();slip.querySelector('.dn h2').focus({preventScroll:true})}else field.focus({preventScroll:true});kb()};
-const closeSlip=()=>{if(!slip.classList.contains('on'))return;slip.classList.remove('on');slip.removeAttribute('role');slip.removeAttribute('aria-modal');document.body.classList.remove('lock');document.activeElement&&document.activeElement.blur();kb();/* an iPhone moves the page to make room for its keyboard: put it back */if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});if(back&&document.contains(back))back.focus({preventScroll:true});sits()};
-field.addEventListener('focus',()=>openSlip('tab'));
-$$('[data-join]').forEach(b=>b.addEventListener('click',()=>openSlip('tap',b.dataset.join)));
+const closeSlip=()=>{if(!slip.classList.contains('on'))return;slip.classList.remove('on');field.tabIndex=-1;slip.removeAttribute('role');slip.removeAttribute('aria-modal');document.body.classList.remove('lock');document.activeElement&&document.activeElement.blur();kb();/* an iPhone moves the page to make room for its keyboard: put it back */if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});if(back&&document.contains(back))back.focus({preventScroll:true});sits()};
+field.tabIndex=-1;field.addEventListener('focus',()=>openSlip('tab',HERE));slip.querySelector('.shutrow').addEventListener('click',()=>openSlip('tab',HERE));
+$$('[data-join]').forEach(b=>b.addEventListener('click',()=>openSlip('tap',b.dataset.join,b.dataset.at||'top')));
 slip.querySelectorAll('[data-shut]').forEach(b=>b.addEventListener('click',closeSlip));
 addEventListener('keydown',e=>{if(!slip.classList.contains('on'))return;if(e.key==='Escape')return closeSlip();if(e.key!=='Tab')return;const f=[...slip.querySelectorAll('a[href],button,input:not([name=website])')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden'&&!x.matches('.bk'));if(!f.length)return;const a=f[0],z=f.at(-1),on=document.activeElement;if(e.shiftKey&&(on===a||!slip.contains(on))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(on===z||!slip.contains(on))){e.preventDefault();a.focus()}});
 /* pull it down by its top to put it away: stays under the finger, leaves at the speed of the throw */
@@ -136,7 +136,12 @@ addEventListener('keydown',e=>{if(!slip.classList.contains('on'))return;if(e.key
 c.addEventListener('pointermove',e=>{if(!d)return;const y=e.clientY-d.y,k=y<0?y*.55*300/(300-.55*y):y;d.v=.6*d.v+.4*(e.clientY-d.py)/Math.max(1,e.timeStamp-d.t);d.py=e.clientY;d.t=e.timeStamp;c.style.translate=`0 ${k}px`});
 const up=e=>{if(!d)return;const y=e.clientY-d.y,go=y+d.v*180>c.clientHeight*.34;d=null;c.style.transition='';c.style.translate='';if(go)closeSlip()};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 /* out of the way while the foot of the page shows its own form, and once you are in */
-let footSeen=false;const sits=()=>slip.classList.toggle('low',!slip.classList.contains('on')&&(footSeen||isIn()));
+if(INTL){$$('.shutrow .lb b').forEach(l=>l.textContent='We don’t ship to you yet');$$('.shutrow .lb span').forEach(l=>l.textContent='Hear first when we do');$$('.on-p p,.get p').forEach(l=>{l.textContent=l.closest('.get')?'We don’t ship to you yet. Hear first when we do.':'Ear patches that look like piercings. We don’t ship to you yet. Hear first when we do.'})}
+/* never two sign-up buttons on one screen: while a big one is showing, the bar waits below */
+const bigs=$$('main .btn[data-join]'),showing=new Set;
+let footSeen=false;const sits=()=>slip.classList.toggle('low',!slip.classList.contains('on')&&(footSeen||isIn()||showing.size>0));
+bigs.forEach(b=>{const r=b.getBoundingClientRect();if(r.height&&r.top<innerHeight-40&&r.bottom>0)showing.add(b)});if(showing.size)sits();
+{const bo=new IntersectionObserver(es=>{es.forEach(e=>showing[e.isIntersecting?'add':'delete'](e.target));sits()},{rootMargin:'0px 0px -40px 0px'});bigs.forEach(b=>bo.observe(b))}
 new IntersectionObserver(es=>{es.forEach(e=>{footSeen=e.isIntersecting;if(footSeen&&!sits.f){sits.f=1;px('trackCustom','NPFinalFormSeen')}});sits()},{threshold:.12}).observe($('#list'));
 
 /* ---- both forms: one field that takes a number or an email ---- */
@@ -151,7 +156,7 @@ const wire=(form,place)=>{const inp=form.querySelector('input[name=who]'),btn=fo
   const em=mode==='email',phone=em?null:e164(inp.value),email=em?inp.value.trim().toLowerCase():null;if(!em&&!phone)return say(PHONE_ERR,1);if(em&&!EMAIL.test(email))return say(EMAIL_ERR,1);
   busy=true;btn.disabled=true;form.classList.add('busy');const was=btn.textContent;btn.textContent='Joining…';
   await Promise.race([countReady,new Promise(r=>setTimeout(r,1500))]);
-  const at=place==='slip'?(how==='tab'?'tab':'popup'):place,eid=eventId(),extra=Object.assign({np_lead_event_id:eid,np_site:'off-duty-v1'},metaIds(),place==='slip'?{np_popup_item:item||'none',np_popup_how:how}:{});
+  const at=place==='slip'?(how==='tab'?'tab':'popup'):place,eid=eventId(),extra=Object.assign({np_lead_event_id:eid,np_site:'off-duty-v2'},metaIds(),place==='slip'?{np_popup_item:item||'none',np_popup_how:how,np_popup_at:spot}:{});
   try{if(em){await subscribe({email},at+'-email',extra);store.set('np_email','1');store.set('np_email_addr',email)}
    else{await subscribe({phone_number:phone,subscriptions:{sms:{marketing:{consent:'SUBSCRIBED'}}}},at,extra);store.set('np_phone',phone)}
    store.set('np_joined','1');

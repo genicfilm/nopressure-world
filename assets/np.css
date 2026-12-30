@@ -240,7 +240,7 @@ body[data-page=home].attop .slip.low:not(.on){translate:0 0}
 .slip.on .r8{font-size:24px;line-height:1.3;--hs:35px;padding:26px 0 24px}
 .slip.on .shut{top:calc(12px + env(safe-area-inset-top,0px));right:12px;padding:0 16px;background:var(--paper);font-weight:500;translate:0 var(--vt,0px)}
 .slip.bye .bk{opacity:0;transition:opacity .28s}
-@media(max-width:859.9px){.slip.on .card{height:100%;display:flex;flex-direction:column;animation:pop-up .62s var(--out)}.slip.on .pp{flex:1 1 0;min-height:0;overflow:hidden;margin:0 calc(var(--g)*-1)}.slip.on .pp img{object-position:50% 0}.slip.on .pw{flex:none}
+@media(max-width:859.9px){.slip.on .card{height:100%;display:flex;flex-direction:column;animation:pop-up .62s var(--out)}.slip.on .pp{flex:1 1 0;min-height:0;overflow:hidden;margin:0 calc(var(--g)*-1)}/* all three girls: the ear, the whole mask, the ring. Close sits on the dark hair at the left, never on the mask */.slip.on .pp img{object-position:50% 22%}.slip.on .shut{right:auto;left:12px}.slip.on .r8{padding:20px 0 18px}.slip.on .sw{margin-bottom:6px}.slip.on .pw{flex:none}
  .slip.bye .card{animation:pop-off .3s cubic-bezier(.5,0,.8,.4) forwards}@keyframes pop-up{from{translate:0 100%}}@keyframes pop-off{to{translate:0 100%}}}
 @media(min-width:860px){.slip.on{display:grid;place-items:center}.slip.on .card{width:min(940px,calc(100vw - 2*var(--g)));height:min(580px,calc(100svh - 64px));display:grid;grid-template-columns:1fr 1fr;padding:0;box-shadow:none;animation:pop-in .5s var(--out)}
  .slip.on .pp{overflow:hidden;min-height:0;height:100%}.slip.on .pp img{object-position:50% 30%}.slip.on .pw{align-self:center;padding:24px 44px 12px;max-height:100%;overflow:auto}.slip.on .shut{top:10px;right:14px;padding:0 12px}

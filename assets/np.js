@@ -115,35 +115,51 @@ async function subscribe(attrs,place,extra){const pos=myPosition();
 const PHONE_ERR='Enter a US mobile number, like 310 555 0123.',EMAIL_ERR='That email doesn’t look right.';
 
 /* ---- the slip: closed it is one line of paper with a real field; open it is the sheet around that same field ---- */
-const slip=$('#slip'),field=slip.querySelector('input[name=who]'),vv=window.visualViewport;
-let how='tab',item='',back=null,openT=0,y0=0;
+let footSeen=false;const slip=$('#slip'),field=slip.querySelector('input[name=who]'),vv=window.visualViewport;
+let how='tab',item='',spot='bar',back=null,openT=0,y0=0;const HERE=['ear','mask','ring','set'].includes(VIEW)?VIEW:'';
 const isIn=()=>store.get('np_joined')==='1';
 let cutT=0;const cut=()=>{const on=slip.classList.contains('on')&&!wide.matches&&innerHeight-vv.height>120,z=slip.querySelector('.card').getBoundingClientRect().bottom;
  /* an iPhone shows the page, not the slip, through the bar over its keyboard: while typing, the page ends where the slip ends */
  document.documentElement.classList.toggle('typing',on);$$('main,.foot').forEach(m=>{const r=m.getBoundingClientRect();m.style.clipPath=on?`inset(0 0 ${Math.max(0,Math.min(r.height,r.bottom-z+1)).toFixed(0)}px 0)`:''})};
-const kb=()=>{if(!vv)return;slip.style.setProperty('--kb',(slip.classList.contains('on')&&!wide.matches?Math.max(0,innerHeight-vv.height-vv.offsetTop):0)+'px');cut();clearTimeout(cutT);cutT=setTimeout(cut,420)};
+const kb=()=>{if(!vv)return;slip.style.setProperty('--kb',(slip.classList.contains('on')&&!wide.matches?Math.max(0,innerHeight-vv.height-vv.offsetTop):0)+'px');/* where the visible screen starts, so Close stays in its corner above the keyboard */slip.style.setProperty('--vt',(slip.classList.contains('on')&&!wide.matches?Math.max(0,innerHeight-vv.height):0)+'px');cut();clearTimeout(cutT);cutT=setTimeout(cut,420)};
 if(vv){vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb)}
-const openSlip=(h,it)=>{if(slip.classList.contains('on'))return;how=h;item=it||'';y0=scrollY;back=document.activeElement===field?null:document.activeElement;openT=Date.now();$('#menu').classList.contains('on')&&menu(false);
- slip.classList.add('on');slip.setAttribute('role','dialog');slip.setAttribute('aria-modal','true');document.body.classList.add('lock');px('trackCustom','NPPopupOpen',{how:h==='tab'?'tab':'tap',item:item||'none'});
- if(isIn()){paintDone();slip.querySelector('.dn h2').focus({preventScroll:true})}else field.focus({preventScroll:true});kb()};
-const closeSlip=()=>{if(!slip.classList.contains('on'))return;slip.classList.remove('on');slip.removeAttribute('role');slip.removeAttribute('aria-modal');document.body.classList.remove('lock');document.activeElement&&document.activeElement.blur();kb();/* an iPhone moves the page to make room for its keyboard: put it back */if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});if(back&&document.contains(back))back.focus({preventScroll:true});sits()};
-field.addEventListener('focus',()=>openSlip('tab'));
-$$('[data-join]').forEach(b=>b.addEventListener('click',()=>openSlip('tap',b.dataset.join)));
+const openSlip=(h,it,at)=>{if(slip.classList.contains('on'))return;how=h;item=it||'';spot=at||'bar';y0=scrollY;back=document.activeElement===field?null:document.activeElement;openT=Date.now();$('#menu').classList.contains('on')&&menu(false);
+ slip.classList.add('on');field.tabIndex=0;slip.setAttribute('role','dialog');slip.setAttribute('aria-modal','true');document.body.classList.add('lock');px('trackCustom','NPPopupOpen',{how:h,item:item||'none',at:spot});
+ if(isIn()){paintDone();slip.querySelector('.dn h2').focus({preventScroll:true})}else(h==='auto'?slip.querySelector('.hl'):field).focus({preventScroll:true});try{sessionStorage.nppop='1'}catch(e){}kb()};
+const closeSlip=()=>{if(!slip.classList.contains('on')||slip.classList.contains('bye'))return;if(!isIn())store.set('np_pop_rest',String(Date.now()));slip.classList.add('bye');setTimeout(()=>{slip.classList.remove('on','bye','near');kb();sits()},calm?0:300);field.tabIndex=-1;slip.removeAttribute('role');slip.removeAttribute('aria-modal');document.body.classList.remove('lock');document.activeElement&&document.activeElement.blur();kb();/* an iPhone moves the page to make room for its keyboard: put it back */if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:'instant'});if(back&&document.contains(back))back.focus({preventScroll:true});sits()};
+slip.classList.toggle('far',INTL);
+/* the pop-up starts with a few words. The text-message terms come up under the field the moment she touches it, always before anything can be sent */
+field.addEventListener('focus',()=>slip.classList.add('near'));
+field.tabIndex=-1;field.addEventListener('focus',()=>openSlip('tab',HERE));slip.querySelector('.shutrow').addEventListener('click',()=>openSlip('tab',HERE));
+$$('[data-join]').forEach(b=>b.addEventListener('click',()=>openSlip('tap',b.dataset.join,b.dataset.at||'top')));
 slip.querySelectorAll('[data-shut]').forEach(b=>b.addEventListener('click',closeSlip));
 addEventListener('keydown',e=>{if(!slip.classList.contains('on'))return;if(e.key==='Escape')return closeSlip();if(e.key!=='Tab')return;const f=[...slip.querySelectorAll('a[href],button,input:not([name=website])')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden'&&!x.matches('.bk'));if(!f.length)return;const a=f[0],z=f.at(-1),on=document.activeElement;if(e.shiftKey&&(on===a||!slip.contains(on))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(on===z||!slip.contains(on))){e.preventDefault();a.focus()}});
 /* pull it down by its top to put it away: stays under the finger, leaves at the speed of the throw */
 {const c=slip.querySelector('.card');let d=null;c.addEventListener('pointerdown',e=>{if(!slip.classList.contains('on')||wide.matches||e.target.closest('input,button,a'))return;d={y:e.clientY,py:e.clientY,t:e.timeStamp,v:0};c.setPointerCapture(e.pointerId);c.style.transition='none'});
 c.addEventListener('pointermove',e=>{if(!d)return;const y=e.clientY-d.y,k=y<0?y*.55*300/(300-.55*y):y;d.v=.6*d.v+.4*(e.clientY-d.py)/Math.max(1,e.timeStamp-d.t);d.py=e.clientY;d.t=e.timeStamp;c.style.translate=`0 ${k}px`});
 const up=e=>{if(!d)return;const y=e.clientY-d.y,go=y+d.v*180>c.clientHeight*.34;d=null;c.style.transition='';c.style.translate='';if(go)closeSlip()};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+/* the pop-up opens by itself once a visit, 3.5 s in, never while she scrolls, types, reads the menu or stands at the foot form. After a Close it rests three days.
+   Someone who comes from a search engine sees the page first: it waits for their second page (Google marks down pages that cover themselves) */
+{const im=slip.querySelector('.pp img'),get=k=>{try{return sessionStorage[k]}catch(e){return ''}},home=PREVIEW&&VIEW==='home';let moved=0,t0=+get('npt0');if(!t0){t0=Date.now();try{sessionStorage.npt0=t0}catch(e){}}
+ const no=()=>isIn()||(!home&&get('nppop'))||(!PREVIEW&&Date.now()-(+store.get('np_pop_rest')||0)<2592e5)||/(^|\.)(google|bing|duckduckgo|yahoo|naver)\./.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return ''}})());
+ const go=()=>{if(no()||slip.classList.contains('on'))return;if(document.hidden||footSeen||document.body.classList.contains('lock')||$('#menu').classList.contains('on')||/INPUT/.test(document.activeElement.tagName)||Date.now()-moved<600)return setTimeout(go,350);openSlip('auto',HERE,'self')};
+ if(!no()){addEventListener('scroll',()=>moved=Date.now(),{passive:true});addEventListener('touchmove',()=>moved=Date.now(),{passive:true});
+  setTimeout(()=>{im.loading='eager';const ok=im.decode?im.decode().catch(()=>{}):Promise.resolve();setTimeout(()=>Promise.race([ok,new Promise(r=>setTimeout(r,2500))]).then(go),Math.max(900,3500-(Date.now()-t0)))},900)}
+ else setTimeout(()=>im.loading='eager',2500)}
 /* out of the way while the foot of the page shows its own form, and once you are in */
-let footSeen=false;const sits=()=>slip.classList.toggle('low',!slip.classList.contains('on')&&(footSeen||isIn()));
+if(INTL){$$('.shutrow .lb b').forEach(l=>l.textContent='We don’t ship to you yet');$$('.shutrow .lb span').forEach(l=>l.textContent='Hear first when we do');$$('.on-p p,.get p').forEach(l=>{l.textContent=l.closest('.get')?'We don’t ship to you yet. Hear first when we do.':'Ear patches that look like piercings. We don’t ship to you yet. Hear first when we do.'})}
+/* never two sign-up buttons on one screen: while a big one is showing, the bar waits below */
+const bigs=$$('main .btn[data-join]'),showing=new Set;
+const sits=()=>slip.classList.toggle('low',!slip.classList.contains('on')&&(footSeen||isIn()||showing.size>0));
+bigs.forEach(b=>{const r=b.getBoundingClientRect();if(r.height&&r.top<innerHeight-40&&r.bottom>0)showing.add(b)});if(showing.size)sits();
+{const bo=new IntersectionObserver(es=>{es.forEach(e=>showing[e.isIntersecting?'add':'delete'](e.target));sits()},{rootMargin:'0px 0px -40px 0px'});bigs.forEach(b=>bo.observe(b))}
 new IntersectionObserver(es=>{es.forEach(e=>{footSeen=e.isIntersecting;if(footSeen&&!sits.f){sits.f=1;px('trackCustom','NPFinalFormSeen')}});sits()},{threshold:.12}).observe($('#list'));
 
 /* ---- both forms: one field that takes a number or an email ---- */
 const pretty=v=>{let d=v.replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);if(d.length>10)return v;return d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`};
 const wire=(form,place)=>{const inp=form.querySelector('input[name=who]'),btn=form.querySelector('button[type=submit]'),st=form.querySelector('.st'),sw=form.querySelector('.sw'),con=form.querySelector('.con'),lab=form.querySelector('label');let mode=(INTL||variant==='email')?'email':'phone',busy=false;
- const show=()=>{const em=mode==='email';inp.type=em?'email':'tel';inp.inputMode=em?'email':'tel';inp.autocomplete=em?'email':'tel';inp.placeholder=em?'Your email':'Your number';inp.setAttribute('aria-label',inp.placeholder);inp.value='';btn.textContent=em?'Email me':'Text me';form.dataset.mode=mode;
-  con.hidden=em&&!INTL;if(INTL){con.innerHTML=form.querySelector('.con-intl').innerHTML;sw.hidden=true}sw.textContent=em?'Text me instead':'Email me instead';say('');if(form.closest('#slip'))$$('#slip .n8').forEach(n=>n.textContent=em?'email':'number')};
+ const show=()=>{const em=mode==='email';inp.type=em?'email':'tel';inp.inputMode=em?'email':'tel';inp.autocomplete=em?'email':'tel';inp.placeholder=em?'Your email':'Your number';inp.setAttribute('aria-label',inp.placeholder);inp.value='';btn.textContent=form.dataset.go||(em?'Email me':'Text me');form.dataset.mode=mode;
+  con.hidden=em&&!INTL;if(INTL){con.innerHTML=form.querySelector('.con-intl').innerHTML;sw.hidden=true}sw.textContent=em?'Text me instead':'Email me instead';say('');};
  const say=(t,bad)=>{st.textContent=t;st.classList.toggle('bad',!!bad);inp.toggleAttribute('aria-invalid',!!bad);if(bad){inp.setAttribute('aria-invalid','true');inp.focus()}};
  sw.addEventListener('click',()=>{mode=mode==='phone'?'email':'phone';show();inp.focus()});
  inp.addEventListener('input',()=>{if(st.textContent)say('');if(mode!=='phone')return;const end=inp.selectionStart===inp.value.length;if(end&&!/^\+/.test(inp.value)){const p=pretty(inp.value);if(p!==inp.value)inp.value=p}});
@@ -151,7 +167,7 @@ const wire=(form,place)=>{const inp=form.querySelector('input[name=who]'),btn=fo
   const em=mode==='email',phone=em?null:e164(inp.value),email=em?inp.value.trim().toLowerCase():null;if(!em&&!phone)return say(PHONE_ERR,1);if(em&&!EMAIL.test(email))return say(EMAIL_ERR,1);
   busy=true;btn.disabled=true;form.classList.add('busy');const was=btn.textContent;btn.textContent='Joining…';
   await Promise.race([countReady,new Promise(r=>setTimeout(r,1500))]);
-  const at=place==='slip'?(how==='tab'?'tab':'popup'):place,eid=eventId(),extra=Object.assign({np_lead_event_id:eid,np_site:'off-duty-v1'},metaIds(),place==='slip'?{np_popup_item:item||'none',np_popup_how:how}:{});
+  const at=place==='slip'?(how==='tab'?'tab':'popup'):place,eid=eventId(),extra=Object.assign({np_lead_event_id:eid,np_site:'off-duty-v2'},metaIds(),place==='slip'?{np_popup_item:item||'none',np_popup_how:how,np_popup_at:spot}:{});
   try{if(em){await subscribe({email},at+'-email',extra);store.set('np_email','1');store.set('np_email_addr',email)}
    else{await subscribe({phone_number:phone,subscriptions:{sms:{marketing:{consent:'SUBSCRIBED'}}}},at,extra);store.set('np_phone',phone)}
    store.set('np_joined','1');
@@ -180,7 +196,7 @@ const paintDone=()=>{[[slip.querySelector('.dn>div'),true],[$('#list .dn2'),fals
 const joined=place=>{paintDone();document.body.classList.add('joined');slip.classList.add('in');$('#list form').hidden=true;$('#list .dn2').hidden=false;if(place==='slip'){document.activeElement&&document.activeElement.blur();kb();slip.querySelector('.dn h2').focus({preventScroll:true})}else{sits();$('#list .dn2 h3').focus({preventScroll:true})}};
 document.addEventListener('click',async e=>{const b=e.target.closest('.share');if(!b)return;const pos=myPosition(),d={title:'NO PRESSURE',text:(pos?`I’m #${pos} on the NO PRESSURE list. `:'')+'K-pop’s worst-kept secret. Get on the list.',url:myLink()};try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.url);b.textContent='Copied'}catch(x){}});
 wire(slip.querySelector('form'),'slip');wire($('#list form'),'footer');
-if(INTL){$$('#slip .why').forEach(p=>p.textContent='We don’t ship outside the US yet. Leave your email and you hear first when we do.');$$('.lab').forEach(l=>l.textContent='We don’t ship to you yet. Hear first.')}
+if(INTL){$$('.lab').forEach(l=>l.textContent='We don’t ship to you yet. Hear first.')}
 if(isIn()){countReady.then(()=>{paintDone()});paintDone();document.body.classList.add('joined');slip.classList.add('in');$('#list form').hidden=true;$('#list .dn2').hidden=false;sits()}
 /* how far people read, same names as before so the ad reports read on */
 {const f={},depth=()=>{const h=document.documentElement,p=(h.scrollTop+innerHeight)/Math.max(1,h.scrollHeight)*100;[25,50,75,100].forEach(m=>{if(p>=m-1&&!f[m]){f[m]=1;px('trackCustom','NPScroll'+m)}})};addEventListener('scroll',depth,{passive:true})}

@@ -76,7 +76,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 /* the ad and friend tags of this visit: they sit in the address of the first page only, so keep them for the next pages */
 const qs=(()=>{let old='';try{old=sessionStorage.npq||''}catch(e){}const q=new URLSearchParams(old);new URLSearchParams(location.search).forEach((v,k)=>q.set(k,v));try{sessionStorage.npq=q.toString()}catch(e){}return q})();
 let TZ='';try{TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-const INTL=qs.get('geo')==='intl'||(qs.get('geo')!=='us'&&!!TZ&&!NA_TZ.test(TZ));
+const INTL=qs.get('geo')==='intl'||(qs.get('geo')!=='us'&&!!TZ&&(!NA_TZ.test(TZ)||(tzCountry(TZ)||[])[0]==='CA'));
 const PLACE=PLACE_BY_TZ[TZ]||(TZ.startsWith('Australia/')?'Australia':'');
 const utm={};['utm_source','utm_medium','utm_campaign','utm_content','ref'].forEach(k=>{if(qs.get(k))utm['np_'+k]=qs.get(k).slice(0,100)});
 const px=(...a)=>{try{window.fbq&&fbq(...a)}catch(e){}};
@@ -142,7 +142,7 @@ const up=e=>{if(!d)return;const y=e.clientY-d.y,go=y+d.v*180>c.clientHeight*.34;
    Someone who comes from a search engine sees the page first: it waits for their second page (Google marks down pages that cover themselves) */
 {const im=slip.querySelector('.pp img'),get=k=>{try{return sessionStorage[k]}catch(e){return ''}},home=PREVIEW&&VIEW==='home';let moved=0,t0=+get('npt0');if(!t0){t0=Date.now();try{sessionStorage.npt0=t0}catch(e){}}
  const no=()=>isIn()||(!home&&get('nppop'))||(!PREVIEW&&Date.now()-(+store.get('np_pop_rest')||0)<2592e5)||/(^|\.)(google|bing|duckduckgo|yahoo|naver)\./.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return ''}})());
- const go=()=>{if(no()||slip.classList.contains('on'))return;if(document.hidden||footSeen||document.body.classList.contains('lock')||$('#menu').classList.contains('on')||/INPUT/.test(document.activeElement.tagName)||Date.now()-moved<600)return setTimeout(go,350);openSlip('auto',HERE,'self')};
+ const go=()=>{if(no()||slip.classList.contains('on')||(!INTL&&window.npDoor&&npDoor.open&&npDoor.state()===2))return;if(document.hidden||footSeen||document.body.classList.contains('lock')||$('#menu').classList.contains('on')||/INPUT/.test(document.activeElement.tagName)||Date.now()-moved<600)return setTimeout(go,350);openSlip('auto',HERE,'self')};
  if(!no()){addEventListener('scroll',()=>moved=Date.now(),{passive:true});addEventListener('touchmove',()=>moved=Date.now(),{passive:true});
   setTimeout(()=>{im.loading='eager';const ok=im.decode?im.decode().catch(()=>{}):Promise.resolve();setTimeout(()=>Promise.race([ok,new Promise(r=>setTimeout(r,2500))]).then(go),Math.max(900,3500-(Date.now()-t0)))},900)}
  else setTimeout(()=>im.loading='eager',2500)}
@@ -170,7 +170,7 @@ const wire=(form,place)=>{const inp=form.querySelector('input[name=who]'),btn=fo
   const at=place==='slip'?(how==='tab'?'tab':'popup'):place,eid=eventId(),extra=Object.assign({np_lead_event_id:eid,np_site:'off-duty-v2'},metaIds(),place==='slip'?{np_popup_item:item||'none',np_popup_how:how,np_popup_at:spot}:{});
   try{if(em){await subscribe({email},at+'-email',extra);store.set('np_email','1');store.set('np_email_addr',email)}
    else{await subscribe({phone_number:phone,subscriptions:{sms:{marketing:{consent:'SUBSCRIBED'}}}},at,extra);store.set('np_phone',phone)}
-   store.set('np_joined','1');
+   store.set('np_joined','1');if(window.npDoor)npDoor.fresh=1;
    if(INTL)px('trackCustom','NPLeadIntl',{tz:TZ});else px('track','Lead',{content_name:em?'np_waitlist_email':'np_waitlist_phone'},{eventID:eid});
    joined(place)}
   catch(x){say(em?'Couldn’t save that. Try again in a moment.':'Couldn’t save that. Check the number and try again.',1)}
@@ -181,11 +181,11 @@ const wire=(form,place)=>{const inp=form.querySelector('input[name=who]'),btn=fo
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 let note='';
 const doneHTML=inSlip=>{const pos=myPosition(),ph=!!store.get('np_phone'),em=store.get('np_email')==='1',H=inSlip?'h2':'h3',way=ph?'text':'email';
- const line=note||(INTL?`We don’t ship to ${esc(PLACE||'you')} yet. You’ll be the first to know when we do.`:`We ${way} you when pre-orders open, January\u00a05.`);
+ const op=!INTL&&!!window.npDoor&&npDoor.open,line=note||(op?'It’s open. You shop first.':INTL?`We don’t ship to ${esc(PLACE||'you')} yet. You’ll be the first to know when we do.`:`We ${way} you when pre-orders open, January\u00a05.`);
  const step=INTL||(ph&&em)?'':ph?'email':'phone';
- return `<${H} class="d1" tabindex="-1">${pos?`You’re #${pos}.`:'You’re on the list.'}${inSlip?$('#heart').innerHTML:''}</${H}><p>${line}</p>
+ return `<${H} class="d1" tabindex="-1">${pos?`You’re #${pos}.`:'You’re on the list.'}${inSlip?$('#heart').innerHTML:''}</${H}><p>${line}</p>${op?`<p class="go" style="margin:16px 0 4px"><a class="btn" href="${esc(npDoor.to('joined'))}">Shop now</a></p>`:''}
  ${step?`<form class="more" data-step="${step}" novalidate><div class="row"><input name="too" id="too${inSlip?1:2}" type="${step==='email'?'email':'tel'}" inputmode="${step==='email'?'email':'tel'}" autocomplete="${step==='email'?'email':'tel'}" placeholder="${step==='email'?'Your email too':'Your number too'}" aria-label="${step==='email'?'Your email':'Your number'}" maxlength="254"><button type="submit">Add</button></div>${step==='phone'?`<p class="con">${$('#slip .con').innerHTML}</p>`:''}<p class="st" role="status" aria-live="polite"></p></form>`:''}
- <p class="ref">${INTL?'Know someone who’d wear it? Send them the link.':'The list shops first, top down. Every friend who joins through your link moves you up 5.'}</p><p class="lk"><span>${esc(myLink().replace('https://',''))}</span><button type="button" class="share">Send your link</button></p>`};
+ ${op?'':`<p class="ref">${INTL?'Know someone who’d wear it? Send them the link.':'The list shops first, top down. Every friend who joins through your link moves you up 5.'}</p><p class="lk"><span>${esc(myLink().replace('https://',''))}</span><button type="button" class="share">Send your link</button></p>`}`};
 const wireMore=box=>{const f=box.querySelector('.more');if(!f)return;f.addEventListener('submit',async e=>{e.preventDefault();const st=f.querySelector('.st'),i=f.querySelector('input'),b=f.querySelector('button'),em=f.dataset.step==='email',v=em?i.value.trim().toLowerCase():e164(i.value);
  if(!v||(em&&!EMAIL.test(v))){st.textContent=em?EMAIL_ERR:PHONE_ERR;st.classList.add('bad');i.focus();return}
  b.disabled=true;b.textContent='Adding…';try{if(em){const a={email:v},p=store.get('np_phone');if(p)a.phone_number=p;await subscribe(a,'email-step');store.set('np_email','1');store.set('np_email_addr',v)}
@@ -201,4 +201,14 @@ if(isIn()){countReady.then(()=>{paintDone()});paintDone();document.body.classLis
 /* how far people read, same names as before so the ad reports read on */
 {const f={},depth=()=>{const h=document.documentElement,p=(h.scrollTop+innerHeight)/Math.max(1,h.scrollHeight)*100;[25,50,75,100].forEach(m=>{if(p>=m-1&&!f[m]){f[m]=1;px('trackCustom','NPScroll'+m)}})};addEventListener('scroll',depth,{passive:true})}
 if(location.hash==='#join'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(()=>openSlip('tap'),600)}
-}
+
+/* 9 AM to 5 PM: say it is open for the list */
+const doorSwap=[['Pre-orders open January 5 and ship','Pre-orders are open for the list and ship'],['Shop first on January 5.','Open now for the list.'],['Opens January 5','Open now for the list'],['You shop first. We text you when pre-orders open.','You shop first. It’s open now.']];
+const doorWords=()=>{if(INTL||!window.npDoor||!npDoor.open)return;
+ {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){let t=n.data.replace(/\u00a0/g,' ');for(const [a,b] of doorSwap)if(t.includes(a)){t=t.replace(a,b);n.data=t}}}
+ if(isIn()){$$('.on-p p').forEach(l=>l.innerHTML='Ear patches that look like piercings.<br>It’s open. You shop first.');$$('.get p').forEach(l=>l.textContent='It’s open. You shop first.');if(npDoor.typing())return void setTimeout(doorWords,5e3);return paintDone()}
+ $$('.on-p p').forEach(l=>l.innerHTML='Ear patches that look like piercings.<br>Open now for the list. Join and you’re in.');
+ $$('.get p').forEach(l=>l.textContent='Open now for the list. Join and you’re in.');
+ $$('#slip .hl .us').forEach(l=>l.innerHTML='Open now<br>for the list.');
+ $$('.shutrow .lb b').forEach(l=>l.textContent='Open now for the list');$$('.shutrow .lb span').forEach(l=>l.textContent='Join and you’re in')};
+document.addEventListener('npdoor',doorWords);doorWords()}
